@@ -62,13 +62,42 @@ History (all runs kept in `pm6/`):
   (ωB97X-D3/def2-TZVP: trans 1.235 Å, 115.1°, 180.0°; cis 1.231 Å, 122.6°, 5.8°). Both isomers use the same
   keywords, so the sign of ΔH(cis − trans) does not come from different settings.
 
+## PM3 (`pm3/`)
+
+For comparison with PM6 (suggested by the supervisor, 2026-12-07). MOPAC 23.2.5 (GitHub release binary
+`mopac-23.2.5-linux`, same version as the conda build). Same keywords as the final PM6 runs with `PM3` instead of `PM6`:
+
+- optimization: `PM3 PRECISE BFGS GNORM=0.001 LET SCFCRT=1.D-9`
+- frequencies: `PM3 PRECISE FORCE THERMO(298) SCFCRT=1.D-9` at the final geometry of the `.arc` file
+
+```
+mopac trans_opt.mop                                          # start: 01-opt/trans.xyz, cis likewise
+mopac trans_freq.mop                                         # geometry from trans_opt.arc
+python ../../scripts/displace_mopac.py trans_freq.out trans_freq.mop 0.10 trans_disp0.10_opt.mop
+# then keyword line -> opt keywords, mopac, freq input from the new .arc as above (same for -0.10 and for cis)
+```
+
+- Start from the ωB97X-D3/def2-TZVP minima converged to symmetric saddle points: trans planar (lowest frequency
+  −4.31 cm⁻¹), cis with both phenyls at 93° (−16.24 and −13.72 cm⁻¹).
+- Displacing by ±0.10 Å along the lowest mode and reoptimizing gave minima with all frequencies positive.
+  `trans_disp-0.10` stopped on "heat of formation is essentially stationary" with gradient norm 0.030 (not used);
+  `cis_disp0.10` and `cis_disp-0.10` agree to 1·10⁻⁵ kcal/mol.
+
+| Isomer | Files | ΔH_f / kcal·mol⁻¹ | ΔH_f / kJ·mol⁻¹ | Gradient norm | Lowest frequency / cm⁻¹ | N=N / Å | CNN / ° | CNNC / ° | C–C–N=N / ° |
+|---|---|---|---|---|---|---|---|---|---|
+| trans | `trans_disp0.10_*` | 90.54446 | 378.83800 | 0.00094 | 6.51 | 1.231 | 119.8 | 179.9 | 167.8, −13.4 |
+| cis | `cis_disp-0.10_*` | 92.75213 | 388.07490 | 0.00061 | 5.12 | 1.216 | 126.9 | 0.0 | 83.0, −82.9 |
+
+ΔH(cis − trans) = +9.24 kJ/mol: correct sign (trans more stable), but about 38 kJ/mol below experiment.
+
 ## Comparison (cis − trans, kJ/mol, gas phase, 298.15 K)
 
 | Method | ΔE | ΔE + ZPE | ΔH | ΔG |
 |---|---|---|---|---|
 | ωB97X-D3/def2-TZVP (`02-freq`) | 50.92 | 50.44 | 49.98 | 52.42 |
 | B3LYP/6-31G* | 63.50 | 61.94 | 61.86 | 62.76 |
-| PM6 (ΔH_f, see below) | – | – | −16.50 | – |
+| PM6 (ΔH_f) | – | – | −16.50 | – |
+| PM3 (ΔH_f) | – | – | +9.24 | – |
 
 Experiment: 47.0 ± 1.3 kJ/mol, heat of isomerization measured by calorimetry in the liquid state
 (o-terphenyl matrix); M. Zhu, L. Yu, Trans–cis isomerization energies of azopyridines: a calorimetric and

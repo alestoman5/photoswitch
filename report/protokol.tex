@@ -59,7 +59,9 @@
     \item dvě izomerační cesty (rotace kolem N=N, inverze na dusíku), z~více větví skenu se bere dolní obálka;
     \item u~torze \SI{90}{\degree} je uzavřenoslupkové řešení nestabilní, proto výpočet s~narušenou symetrií
           (broken symmetry, BS) a~Yamaguchiho projekce~[3];
-    \item $S_0$, $S_1$ a~$S_2$ podél cest jsou ze ZINDO/S ($S_n = S_0 + \Delta E_n$); energie $S_0$ ze ZINDO/S ale nemá fyzikální smysl (viz níže).
+    \item $S_1$ a~$S_2$ podél cest: energie základního stavu z~DFT a~k~ní excitační energie ze ZINDO/S na stejné geometrii
+          ($S_n = S_0^\mathrm{DFT} + \Delta E_n^\mathrm{ZINDO/S}$); ZINDO/S je parametrizováno pro spektroskopické vlastnosti,
+          ne pro energii základního stavu.
   \end{itemize}
 \end{itemize}
 
@@ -70,9 +72,9 @@
   \item Frekvence analyticky, termochemie v~harmonické aproximaci (\SI{298.15}{\kelvin}, \SI{1}{atm}).
   \item Relaxované skeny po \SI{5}{\degree}: dihedrální úhel CNNC \SIrange{180}{0}{\degree}, úhel CNN
         z~trans i~z~cis strany do \SI{180}{\degree}.
-  \item PM6~[7] v~programu MOPAC~23.2.5 (výsledkem je slučovací entalpie při \SI{298}{\kelvin});
+  \item PM6~[7] a~pro srovnání PM3~[11] v~programu MOPAC~23.2.5 (výsledkem je slučovací entalpie při \SI{298}{\kelvin});
         \mbox{B3LYP/6-31G*} v~ORCA (optimalizace + frekvence).
-  \item ZINDO/S~[8] + CIS (2 singletní stavy) na geometriích dolní obálky skenů.
+  \item ZINDO/S~[8] + CIS (2 singletní stavy) na geometriích dolní obálky skenů; přičteno k~energii $S_0$ z~$\omega$B97X-D3.
   \item Postup krok po kroku (vstupy, příkazy): \texttt{NOTES.md} v~adresářích repozitáře
         \url{https://github.com/alestoman5/prepinac}.
 \end{itemize}
@@ -136,6 +138,11 @@ torze \SI{90}{\degree}, triplet, opt. & 2.08 & 124.2 \\
         $\Delta G^\ddagger = \SI{108.4}{\kilo\joule\per\mole}$.
   \item Uzavřenoslupkové (RKS) řešení u~torze \SI{90}{\degree} je nestabilní (záporné vlastní číslo matice stability),
         energie \SI{222.6}{\kilo\joule\per\mole} je proto nadhodnocená.
+  \item Nespojitosti torzního profilu (RKS): skok mezi \SIlist{80;75}{\degree} je změna větve skenu (otočení obou fenylů),
+        tedy změna geometrie, ne elektronového stavu; hrot u~\SI{90}{\degree} je průsečík dvou větví.
+  \item \todo{graf torzního profilu doplnit o~BS singlet, triplet a~projektovaný singlet s~hodnotami $\langle S^2\rangle$
+        (\texttt{08-bs/torsion\_bs.png}, výpočty připraveny); vysvětlit, od jakého úhlu $\langle S^2\rangle > 0$:
+        tam se BS řešení odděluje od RKS (Coulsonův--Fischerův bod) a~křivka má zlom}
   \item \todo{srovnání torze a~inverze po doběhnutí BS optimalizace; mechanismus termální izomerace}
 \end{itemize}
 
@@ -150,6 +157,7 @@ metoda & {$\Delta E$} & {$\Delta E$+ZPE} & {$\Delta H$} & {$\Delta G$} \\
 $\omega$B97X-D3/def2-TZVP & 50.9 & 50.4 & 50.0 & 52.4 \\
 \mbox{B3LYP/6-31G*}       & 63.5 & 61.9 & 61.9 & 62.8 \\
 PM6                & {--} & {--} & -16.5 & {--} \\
+PM3                & {--} & {--} & 9.2 & {--} \\
 \midrule
 exp., plynná fáze~[9,10]   & {--} & {--} & 47.4(32) & {--} \\
 exp., kapalina (DSC)~[9]   & {--} & {--} & 47.0(13) & {--} \\
@@ -159,8 +167,11 @@ exp., kapalina (DSC)~[9]   & {--} & {--} & 47.0(13) & {--} \\
 \begin{itemize}\itemsep2pt
   \item $\omega$B97X-D3 se od experimentu liší o~\SI{2.6}{\kilo\joule\per\mole} (v~mezích nejistoty plynné fáze),
         \mbox{B3LYP/6-31G*} nadhodnocuje o~\SI{14}{\kilo\joule\per\mole}.
-  \item PM6 dává opačné znaménko: cis vychází stabilnější. Pro oba izomery stejné nastavení a~kladné frekvence,
-        jde tedy o~chybu metody, ne výpočtu.
+  \item PM6 dává opačné znaménko: cis vychází stabilnější. Pro oba izomery stejné nastavení a~kladné frekvence;
+        výsledek je v~souladu s~databází MOPAC, jde tedy o~nedostatek metody PM6, ne o~chybu výpočtu.
+        \todo{proč PM6 selhává: parametrizace na slučovací entalpie, chyby pro konjugované systémy s~N=N, sterika fenylů v~cis}
+  \item PM3 se stejným postupem dává správné znaménko, ale jen \SI{9.2}{\kilo\joule\per\mole}, tj. o~\SI{38}{\kilo\joule\per\mole}
+        méně než experiment. Semiempirické metody tento rozdíl kvantitativně nepopíší.
   \item Experimentální hodnoty se podle [9] téměř neliší mezi plynem, roztokem a~krystalem: \num{47(3)}~\kjm.
 \end{itemize}
 
@@ -168,15 +179,17 @@ exp., kapalina (DSC)~[9]   & {--} & {--} & 47.0(13) & {--} \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{zindo_states.png}
-\caption{Nahoře: $S_0$ (ZINDO/S, geometrie dolní obálky skenu) a~$S_n = S_0 + \Delta E_n$(ZINDO/S).
+\caption{Nahoře: $S_0$ ($\omega$B97X-D3/def2-TZVP, dolní obálka skenu) a~$S_n = S_0 + \Delta E_n$(ZINDO/S) na téže geometrii.
   Dole: vertikální excitační energie $\Delta E_n$ samotné. Vlevo torze, vpravo inverze.}
 \end{figure}
 \begin{itemize}\itemsep2pt
   \item Při torzi se $S_1$ a~$S_0$ k~\SI{90}{\degree} přibližují ($\Delta E_1 = \SI{0.08}{\electronvolt}$);
         podél inverze zůstává $\Delta E_1 \geq \SI{0.86}{\electronvolt}$.
-  \item Energie $S_0$ ze ZINDO/S nemá fyzikální smysl: cis leží o~\SI{157}{\electronvolt} nad trans, podél inverze má minimum
-        u~CNN \SI{135}{\degree} (\SI{-12}{\electronvolt}) a~u~torze \SI{90}{\degree} skáče o~desítky eV (změna větve skenu).
-        Použitelné jsou jen excitační energie $\Delta E_n$.
+  \item Energie $S_0$ je z~DFT, protože ZINDO/S je parametrizováno pro excitační energie, ne pro základní stav
+        (vlastní $S_0$ ze ZINDO/S dává cis o~\SI{157}{\electronvolt} nad trans).
+  \item Omezení tohoto přístupu: $S_0$ a~$\Delta E_n$ jsou z~různých metod; $\Delta E_n$ jsou vertikální excitace
+        z~uzavřenoslupkové reference na geometriích optimalizovaných pro $S_0$ (ne relaxované excitované stavy);
+        u~torze kolem \SI{90}{\degree} je uzavřenoslupkový $S_0$ nestabilní a~jeho energie nadhodnocená (viz bariéry).
   \item Skoky $\Delta E_2$ u~\SI{90}{\degree} (torze) a~mezi \SIlist{140;145}{\degree} (inverze) odpovídají přechodu
         mezi větvemi skenu, nejsou to vlastnosti stavů.
   \item U~\SI{90}{\degree} je i~reference ZINDO/S uzavřenoslupková, hodnota $\Delta E_1$ je proto jen kvalitativní.
@@ -214,8 +227,9 @@ $S_2$ & 3.66 & 0.876 & $\pi$$\to$$\pi^*$ (0,96) & 3.78 & 0.177 & $\pi$$\to$$\pi^
 \section*{Závěr}
 \begin{itemize}\itemsep2pt
   \item trans-azobenzen je stabilnější o~\SI{50}{\kilo\joule\per\mole} ($\Delta H$, $\omega$B97X-D3), v~souladu
-        s~experimentem (\SI{47}{\kilo\joule\per\mole}); \mbox{B3LYP/6-31G*} nadhodnocuje, PM6 dává špatné znaménko.
+        s~experimentem (\SI{47}{\kilo\joule\per\mole}); \mbox{B3LYP/6-31G*} nadhodnocuje.
   \item Bariéra inverze \SI{167}{\kilo\joule\per\mole} vůči trans; \todo{torze po doběhnutí BS výpočtu}.
+  \item Semiempirické metody izomerační energii nepopíší: PM6 dává špatné znaménko, PM3 správné, ale \SI{9}{\kilo\joule\per\mole}.
   \item $S_1$ je n$\to$$\pi^*$, $S_2$ $\pi$$\to$$\pi^*$; podél torze se $S_1$ blíží $S_0$.
 \end{itemize}
 
@@ -251,6 +265,9 @@ $S_2$ & 3.66 & 0.876 & $\pi$$\to$$\pi^*$ (0,96) & 3.78 & 0.177 & $\pi$$\to$$\pi^
   \item[{[10]}] Cammenga, H. K.; Emel'yanenko, V. N.; Verevkin, S. P. \textit{Ind. Eng. Chem. Res.} \textbf{2009}, 48, 10120–10128,
     Re-investigation and data assessment of the isomerization and 2,2'-cyclization of stilbenes and azobenzenes
     (\href{https://doi.org/10.1021/ie900800q}{DOI: 10.1021/ie900800q}).
+  \item[{[11]}] Stewart, J. J. P. \textit{J. Comput. Chem.} \textbf{1989}, 10, 209–220,
+    Optimization of parameters for semiempirical methods I. Method
+    (\href{https://doi.org/10.1002/jcc.540100208}{DOI: 10.1002/jcc.540100208}).
 \end{enumerate}
 
 \end{document}
