@@ -1,9 +1,13 @@
+import glob
+import re
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
+from plot_style import GREEN, ROSE, GREEN_FILL, PINK_FILL, WIDTH, save
 
 SCAN = f'{Path(__file__).resolve().parents[1]}/03-scan/'  # scan directory, repo-relative
 EH = 2625.4996  # Eh -> kJ/mol
+BS = f'{Path(__file__).resolve().parents[1]}/07-ts/torsion_bs_scan/'  # BS single points on torsion envelope
 
 
 def read_allxyz(name):
@@ -35,6 +39,18 @@ def dihedral(x, a, b, c, d):
     b1 = b1 / np.linalg.norm(b1)
     v, w = b0 - (b0 @ b1) * b1, b2 - (b2 @ b1) * b1  # projections perpendicular to the central bond
     return np.degrees(np.arctan2(np.cross(b1, v) @ w, v @ w))
+
+
+def read_bs():
+    # (CNNC/deg, E/Eh, <S2>) of the broken-symmetry singlet for every point t050 ... t130
+    rows = []
+    for out in sorted(glob.glob(f'{BS}t*.out')):
+        txt = open(out).read()
+        assert 'ORCA TERMINATED NORMALLY' in txt
+        e = float(re.findall(r'FINAL SINGLE POINT ENERGY\s+(\S+)', txt)[-1])  # BS singlet incl. D3
+        s2 = float(re.search(r'<S\*\*2>\(BrokenSym\) =\s+(\S+)', txt).group(1))
+        rows.append((float(Path(out).stem[1:]), e, s2))  # angle from the file name
+    return rows
 
 
 def branch(name, coord):
@@ -77,22 +93,43 @@ env_i = envelope(sum(inv.values(), []))
 write(env_t, 'torsion', ref)
 write(env_i, 'inversion', ref)
 
-plt.rcParams['font.size'] = 11  # larger font for the report
-styles = [('#0072B2', 'o', '-'), ('#D55E00', 's', '--'), ('#009E73', '^', ':')]  # Okabe-Ito colour + marker + line
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
-for ax, branches, env in [(ax1, tors, env_t), (ax2, inv, env_i)]:
-    # grey band = lower envelope, lines = individual branches
-    ax.plot([p[0] for p in env], [(p[1] - ref) * EH for p in env], color='0.85', lw=8, label='lower envelope')
-    for (c, m, ls), (name, pts) in zip(styles, branches.items()):
+styles = [('o', '-'), ('s', '--'), ('^', ':')]  # RKS branches: one colour, marker + line tell them apart
+labels = {'torsion': 'RKS, from trans', 'torsion_from75': 'RKS, from 75°', 'inversion_trans': 'from trans',
+          'inversion_trans_from160': 'from 160°', 'inversion_cis': 'from cis'}
+bs = read_bs()
+unstable = [b[0] for b in bs if b[2] > 0.01]  # BS below RKS (<S2> > 0)
+
+
+def plot_branches(ax, branches, env):
+    # pale green band = lower envelope, lines = individual RKS branches
+    ax.plot([p[0] for p in env], [(p[1] - ref) * EH for p in env], color=GREEN_FILL, lw=7, label='lower envelope')
+    for (m, ls), (name, pts) in zip(styles, branches.items()):
         pts = sorted(pts)
-        ax.plot([p[0] for p in pts], [(p[1] - ref) * EH for p in pts], color=c, marker=m, ls=ls, ms=4, lw=1.5,
-                label=name.replace('_', ' '))
-    ax.legend(frameon=False, fontsize=9)
-ax1.set_xlim(180, 0)
-ax1.set_xlabel('CNNC dihedral / °')
-ax1.set_ylabel('$E - E$(trans) / kJ mol$^{-1}$')
-ax2.set_xticks([120, 140, 160, 180, 200, 220], ['120', '140', '160', '180', '160', '140'])  # cis side labelled as real CNN
-ax2.set_xlabel('CNN angle / °  (trans side → linear → cis side)')
+        ax.plot([p[0] for p in pts], [(p[1] - ref) * EH for p in pts], color=GREEN, marker=m, ls=ls, label=labels[name])
+    ax.set_ylabel('$E - E$(trans) / kJ mol$^{-1}$')
+
+
+# torsion: energy profile + <S2> of the BS solution below
+fig, (ax1, ax3) = plt.subplots(2, 1, figsize=(WIDTH, 3.6), height_ratios=[3, 1], sharex=True)
+plot_branches(ax1, tors, env_t)
+for ax in (ax1, ax3):
+    ax.axvspan(min(unstable), max(unstable), color=PINK_FILL, lw=0, zorder=0, label=r'$\langle S^2 \rangle > 0$')  # region with <S2> > 0
+ax1.plot([b[0] for b in bs], [(b[1] - ref) * EH for b in bs], color=ROSE, marker='D', ls='-.', label='BS singlet (UKS)')
+ax1.legend(loc='upper right')
+ax3.plot([b[0] for b in bs], [b[2] for b in bs], color=ROSE, marker='D', ls='-.')
+ax3.set_ylabel(r'$\langle S^2 \rangle$')
+ax3.set_xlim(180, 0)
+ax3.set_xlabel('CNNC dihedral / °')
+fig.align_ylabels()
 fig.tight_layout()
-fig.savefig(f'{SCAN}scan_envelope.png', dpi=200)
+save(fig, f'{SCAN}torsion_profile')
+
+# inversion: energy profile only
+fig, ax2 = plt.subplots(figsize=(WIDTH, 2.8))
+plot_branches(ax2, inv, env_i)
+ax2.legend(loc='upper right')
+ax2.set_xticks([120, 140, 160, 180, 200, 220], ['120', '140', '160', '180', '160', '140'])  # cis side labelled as real CNN
+ax2.set_xlabel('CNN angle / °  (trans → linear → cis)')
+fig.tight_layout()
+save(fig, f'{SCAN}inversion_profile')
 print(len(env_t), len(env_i))  # number of envelope points (37, 25)

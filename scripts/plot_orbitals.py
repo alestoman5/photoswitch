@@ -1,6 +1,7 @@
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
+from plot_style import GREEN, ROSE, WIDTH, save
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from skimage.measure import marching_cubes
 
@@ -40,10 +41,10 @@ def draw(ax, iso, mo):
     z, xyz, vals, origin, step = read_cube(f'{D}{iso}_mo{mo}.cube')
     rot, center = frame(xyz)
     tr = lambda p: (p - center) @ rot.T  # to the molecular frame
-    for level, color in [(ISO, '#2a78d6'), (-ISO, '#eb6834')]:
+    for level, color in [(ISO, GREEN), (-ISO, ROSE)]:
         verts, faces, _, _ = marching_cubes(vals, level)  # vertices in grid-index units
         verts = tr(origin + verts @ step)
-        ax.add_collection3d(Poly3DCollection(verts[faces], color=color, alpha=0.55, linewidth=0))
+        ax.add_collection3d(Poly3DCollection(verts[faces], color=color, alpha=0.55, linewidth=0, rasterized=True))  # raster keeps the PDF small
     pos = tr(xyz)
     for i in range(len(z)):
         for j in range(i):
@@ -54,17 +55,17 @@ def draw(ax, iso, mo):
     ax.scatter(*pos.T, c=[colors[k] for k in z], s=[8 if k == 1 else 18 for k in z], depthshade=False)
     r = np.abs(pos).max() + 0.5  # same range on all axes
     ax.set(xlim=(-r, r), ylim=(-r, r), zlim=(-r, r))
-    ax.set_box_aspect((1, 1, 1), zoom=1.6)
+    ax.set_box_aspect((1, 1, 1), zoom=1.35)  # whole molecule inside the panel
     ax.set_proj_type('ortho')
     ax.view_init(elev=25, azim=-15)
     ax.set_axis_off()
-    ax.text2D(0.02, 0.92, f'{iso.split("_")[0]}, MO {mo}', transform=ax.transAxes, fontsize=10)
+    ax.text2D(0.02, 0.92, f'{iso.split("_")[0]}, MO {mo}', transform=ax.transAxes)
 
 
 # rows: MOs 29 (n), 33 (HOMO), 34 (LUMO); columns: trans, cis minimum
-fig = plt.figure(figsize=(9, 10))
+fig = plt.figure(figsize=(0.75 * WIDTH, 0.75 * WIDTH * 10 / 9))  # 0.75 of text width, as in the report
 for row, mo in enumerate([29, 33, 34]):
     for col, iso in enumerate(['trans', 'cis_min']):
         draw(fig.add_subplot(3, 2, 2 * row + col + 1, projection='3d'), iso, mo)
 fig.subplots_adjust(left=0, right=1, bottom=0, top=1, wspace=0, hspace=0)
-fig.savefig(f'{D}orbitals.png', dpi=150)
+save(fig, f'{D}orbitals')
