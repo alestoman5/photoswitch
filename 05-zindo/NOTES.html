@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>05-zindo</title>
+<link rel="stylesheet" href="../notes.css"></head>
+<body>
+<h1>05-zindo</h1>
+<p>ZINDO/S + CIS (2 singlet roots) single points on the lower-envelope geometries of <code>03-scan</code> (37 torsion points, 25 inversion points), ORCA 6.1.1, 1 core, &lt; 1 s per point.</p>
+<h2>Procedure</h2>
+<p>Run from <code>05-zindo/</code>:</p>
+<pre>for d in torsion inversion; do
+  mkdir -p $d
+  awk -v d=$d 'NR%26==1{n++; f=sprintf("%s/p%03d.xyz", d, n-1)} {print &gt; f}' ../03-scan/${d}_envelope.xyz
+  (cd $d &amp;&amp; for x in p*.xyz; do
+    printf '! ZINDO/S\n%%cis nroots 2 end\n* xyzfile 0 1 %s\n' $x &gt; ${x%.xyz}.inp
+    /usr/local/bin/orca_6_1_1/orca ${x%.xyz}.inp &gt; ${x%.xyz}.out
+  done)
+done
+python ../scripts/zindo_plot.py     # -&gt; torsion_zindo.dat, inversion_zindo.dat, zindo_states.png</pre>
+<p>Input (<code>p000.inp</code>):</p>
+<pre>! ZINDO/S
+%cis nroots 2 end
+* xyzfile 0 1 p000.xyz</pre>
+<p>In the output: <code>Total Energy</code> in the SCF section (ZINDO/S S0; <code>FINAL SINGLE POINT ENERGY</code> is E(SCF) + ΔE(S1) after CIS), <code>CIS-EXCITED STATES (SINGLETS)</code> (excitation energies and weights of i → a excitations), <code>ABSORPTION SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS</code> (oscillator strengths).</p>
+<h2>Notes</h2>
+<ul>
+<li>Valence electrons only: 68 electrons, 66 basis functions; HOMO = 33, LUMO = 34 (0-based).
+</li>
+<li>The ZINDO/S ground-state energy changes by tens to hundreds of eV along the path (cis 157 eV above trans); the nuclear repulsion grows faster than the electronic energy compensates (<code>torsion/p000.out</code> vs <code>p036.out</code>: nuclear repulsion 375.5 vs 397.3 Eh).
+</li>
+<li>The energy does not depend on molecular orientation (four rotated copies of trans agree within 3·10⁻⁷ Eh).
+</li>
+<li>ZINDO/1 on the same geometries (test, not tracked): trans −105.616235, 90° −105.551483, cis −105.623746 Eh (cis − trans = −19.7 kJ/mol); not used further.
+</li>
+<li>Plotted states: S0 = ωB97X-D3/def2-TZVP energy of the envelope point (from the comment line of <code>pNNN.xyz</code>, relative to trans −572.789576541 Eh, same zero as 03-scan), S1 = S0 + ΔE1, S2 = S0 + ΔE2 (ZINDO/S). The ZINDO/S ground-state energy is not used (ZINDO/S is parametrized for excitation energies). The bottom panels show the ZINDO/S excitation energies alone.
+</li>
+<li>Inversion: ΔE2 jumps from 3.81 to 4.33 eV between 140° and 145°, where the envelope switches from the planar branch to the branch with the inverting phenyl perpendicular (<code>03-scan/NOTES.html</code>).
+</li></ul>
+</body></html>
