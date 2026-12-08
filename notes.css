@@ -1,0 +1,14 @@
+/* společný styl poznámek (NOTES.html apod.) */
+:root { color-scheme: light dark; --line: #8884; --head: #8882; --code: #8881; }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1100px; margin: 2em auto; padding: 0 1em; }
+h1, h2, h3 { border-bottom: 1px solid var(--line); padding-bottom: .2em; }
+table { border-collapse: collapse; margin: .8em 0; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--line); padding: .25em .6em; text-align: left; vertical-align: top; }
+th { background: var(--head); }
+tr:hover td { background: var(--code); }
+code, pre { font: 13px/1.4 ui-monospace, monospace; background: var(--code); border-radius: 3px; }
+code { padding: 0 .25em; }
+pre { padding: .7em; overflow-x: auto; }
+li { margin: .15em 0; }
+img { max-width: 100%; }
+blockquote { border-left: 3px solid var(--line); margin-left: 0; padding-left: 1em; }

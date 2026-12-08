@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>03-scan</title>
+<link rel="stylesheet" href="../notes.css"></head>
+<body>
+<h1>03-scan</h1>
+<p>Relaxed scans trans → cis, ωB97X-D3/def2-TZVP, <code>DefGrid3 VeryTightSCF Opt</code>, 6–8 cores per job. Atom indices (0-based): C2–N0=N1–C13.</p>
+<h2>Runs</h2>
+<table>
+<tr><th>Directory</th><th>Start</th><th>Scan</th><th>Points</th><th>Wall time</th></tr>
+<tr><td><code>torsion/</code></td><td><code>01-opt/trans.xyz</code></td><td><code>D 2 0 1 13 = 180, 0, 37</code></td><td>37</td><td>9 h 50 min</td></tr>
+<tr><td><code>inversion_trans/</code></td><td><code>01-opt/trans.xyz</code></td><td><code>A 2 0 1 = 115, 180, 14</code></td><td>14</td><td>3 h 01 min</td></tr>
+<tr><td><code>inversion_cis/</code></td><td><code>01-opt/cis.xyz</code></td><td><code>A 2 0 1 = 125, 180, 12</code></td><td>12</td><td>3 h 57 min</td></tr>
+<tr><td><code>torsion_from75/</code></td><td>point 75° of <code>torsion</code></td><td><code>D 2 0 1 13 = 80, 120, 9</code></td><td>4 (stopped at 100°)</td><td>–</td></tr>
+<tr><td><code>inversion_trans_from160/</code></td><td>point 160° of <code>inversion_trans</code></td><td><code>A 2 0 1 = 155, 130, 6</code></td><td>6</td><td>1 h 42 min</td></tr>
+</table>
+<pre>nohup /usr/local/bin/orca_6_1_1/orca torsion.inp &gt; torsion.out &amp;
+cat torsion.relaxscanact.dat          # coordinate, energy / Eh</pre>
+<p><code>torsion_from75</code> stopped with "angle approaching 180 or 0 degrees" (second CNN angle → 178°) at 100°; the four finished points are in <code>torsion_from75.allxyz</code>.</p>
+<h2>Two branches</h2>
+<ul>
+<li><code>torsion</code>: between 80° and 75° the energy drops by 96 kJ/mol and both phenyl rings flip (C–C–N=N 178.9° → −174.0°, −9.2° → 12.7°) while the N=N geometry stays continuous.
+</li>
+<li><code>inversion_trans</code>: between 155° and 160° the inverting phenyl turns from planar to ~92° (N=N 1.225 → 1.211 Å, energy drops by 2.5 kJ/mol).
+</li>
+<li>Recomputing from the other branch (<code>*_from75</code>, <code>*_from160</code>) gives lower energies for torsion 80–90° and inversion 145–155°. The branches cross between 90° and 95° (torsion) and between 140° and 145° (inversion).
+</li></ul>
+<h3>Swapped-guess test at torsion 80° (<code>branch_test/</code>)</h3>
+<p>Single points at the 80° geometry of each branch with the orbitals of the other branch as guess; same method as the scan, 3 cores each, ~10 min (machine fully loaded).</p>
+<pre>cp ../torsion/torsion.021.xyz geo_hi80.xyz; cp ../torsion_from75/torsion_from75.001.xyz geo_lo80.xyz
+cp ../torsion/torsion.021.gbw guess_hi80.gbw; cp ../torsion_from75/torsion_from75.001.gbw guess_lo80.gbw
+# higeo_loguess.inp: ! wB97X-D3 def2-TZVP DefGrid3 VeryTightSCF MORead
+#                    %moinp "guess_lo80.gbw"   * xyzfile 0 1 geo_hi80.xyz   (logeo_higuess.inp the other way round)
+nohup /usr/local/bin/orca_6_1_1/orca higeo_loguess.inp &gt; higeo_loguess.out &amp;
+nohup /usr/local/bin/orca_6_1_1/orca logeo_higuess.inp &gt; logeo_higuess.out &amp;
+grep -E "SCF CONVERGED AFTER|FINAL SINGLE POINT ENERGY" *.out</pre>
+<p>Both jobs: SCF converged after 16 cycles, ORCA terminated normally. Energies relative to trans (−572.789576541 Eh):</p>
+<table>
+<tr><th>Geometry (80°)</th><th>Orbitals from</th><th>E / Eh</th><th>E − E(trans) / kJ mol⁻¹</th></tr>
+<tr><td>torsion (upper branch)</td><td>own (scan)</td><td>−572.687582848</td><td>267.78</td></tr>
+<tr><td>torsion (upper branch)</td><td>torsion_from75</td><td>−572.703473471</td><td>226.06</td></tr>
+<tr><td>torsion_from75 (lower branch)</td><td>own (scan)</td><td>−572.717712815</td><td>188.68</td></tr>
+<tr><td>torsion_from75 (lower branch)</td><td>torsion</td><td>−572.674759749</td><td>301.45</td></tr>
+</table>
+<p>Two different closed-shell SCF solutions exist at the same geometry. Of the 79 kJ/mol between the branches at 80°, 42 kJ/mol come from the SCF solution and 37 kJ/mol from the geometry relaxed on it. The character of the two solutions (e.g. swapped n/π occupation) was not analysed.</p>
+<h2>Lower envelope</h2>
+<pre>python scripts/scan_envelope.py</pre>
+<p>Takes the lower energy at each coordinate value from all branches (coordinate measured from the geometry, rounded to 0.1°) and writes:</p>
+<ul>
+<li><code>torsion_envelope.dat</code>, <code>inversion_envelope.dat</code>: coordinate, E − E(trans) / kJ mol⁻¹, E / Eh, source run
+</li>
+<li><code>torsion_envelope.xyz</code>, <code>inversion_envelope.xyz</code>: geometries of the envelope points
+</li>
+<li><code>torsion_profile.png</code>, <code>inversion_profile.png</code> (+ <code>.pdf</code> for the report)
+</li></ul>
+<p>The inversion path is plotted as CNN on the trans side (115–180°) followed by 360° − CNN on the cis side. At 180° the trans and cis branches differ by 0.04 kJ/mol.</p>
+<ul>
+<li>The torsion envelope maximum (90°, 222.62 kJ/mol) lies where the <code>torsion</code> and <code>torsion_from75</code> branches cross (between 90° and 95°); the branches differ in the phenyl orientation (C–C–N=N ≈ 175°/−13° vs −179°/7° at 90°), so the maximum is a cusp of the envelope and not a stationary point.
+</li>
+<li>The torsion end point 0° is constrained (51.69 kJ/mol); the cis minimum (<code>01-opt</code>, CNNC 5.8°) is 50.92 kJ/mol above trans, the 5° point 50.87 kJ/mol.
+</li></ul>
+</body></html>

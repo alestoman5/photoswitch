@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>07-ts</title>
+<link rel="stylesheet" href="../notes.css"></head>
+<body>
+<h1>07-ts</h1>
+<p>ωB97X-D3/def2-TZVP, <code>DefGrid3 VeryTightSCF</code>, ORCA 6.1.1. Energies relative to trans (<code>03-scan</code>, torsion 180°, −572.789576541 Eh), 1 Eh = 2625.4996 kJ/mol.</p>
+<h2>Torsion 90°: closed-shell stability (<code>torsion90/</code>)</h2>
+<p>Geometry: point 90° of <code>03-scan/torsion_envelope.xyz</code> (from <code>torsion_from75</code>, RKS-optimized). 4 cores each.</p>
+<ul>
+<li><code>rks_stab.inp</code>: RKS + <code>%scf STABPerform true STABRestartUHFifUnstable true end</code> (10–12 min)
+</li>
+<li><code>uks_bs.inp</code>: UKS + <code>%scf BrokenSym 1,1 end</code> (triplet first, then the broken-symmetry singlet; 10 min)
+</li></ul>
+<pre>nohup /usr/local/bin/orca_6_1_1/orca rks_stab.inp &gt; rks_stab.out &amp;
+grep -A4 "eigenvalues of the stability matrix" rks_stab.out
+grep -E "Expectation value of &lt;S\*\*2&gt;|Dispersion correction|FINAL SINGLE POINT ENERGY" rks_stab.out
+grep -E "E\(High-Spin\)|E\(BrokenSym\)" uks_bs.out</pre>
+<ul>
+<li>RKS is unstable: lowest eigenvalue of the stability matrix −0.0570 Eh; after the restart in UKS the solution is stable (lowest eigenvalue +0.0202 Eh).
+</li>
+<li>Both jobs converge to the same broken-symmetry solution (difference 1·10⁻⁶ Eh).
+</li>
+<li><code>E(High-Spin)</code> and <code>E(BrokenSym)</code> in the BrokenSym block are SCF energies without D3; the D3 correction (−0.007792721 Eh, same geometry) is added below.
+</li></ul>
+<table>
+<tr><th>Solution</th><th>⟨S²⟩</th><th>E / Eh</th><th>E − E(trans) / kJ mol⁻¹</th></tr>
+<tr><td>RKS (<code>03-scan</code>)</td><td>0</td><td>−572.704786235</td><td>222.62</td></tr>
+<tr><td>UKS broken-symmetry singlet</td><td>1.071</td><td>−572.731857262</td><td>151.54</td></tr>
+<tr><td>UKS triplet (SCF + D3)</td><td>2.072</td><td>−572.738988499</td><td>132.82</td></tr>
+</table>
+<h2>Torsion 90°: optimization of the open-shell states (<code>torsion90_opt/</code>)</h2>
+<p>CNNC fixed at 90° (<code>%geom Constraints {D 2 0 1 13 C} end end</code>), start geometry <code>torsion90/torsion90.xyz</code>, <code>Opt</code> with default criteria, 3 cores each.</p>
+<ul>
+<li><code>bs.inp</code>: UKS singlet, initial orbitals = broken-symmetry solution <code>torsion90/uks_bs.gbw</code> (<code>MORead</code>); 5 cycles, 43 min
+</li>
+<li><code>triplet_sp.inp</code>: UKS triplet single point at the optimized BS geometry (<code>bs.xyz</code>), needed for the projection; 10 min
+</li>
+<li><code>triplet.inp</code>: UKS triplet, optimization; 6 cycles, 52 min (N=N 1.279 Å, CNN 122.3°)
+</li></ul>
+<pre>cp ../torsion90/torsion90.xyz bs.xyz; cp ../torsion90/torsion90.xyz triplet.xyz; cp ../torsion90/uks_bs.gbw bs_guess.gbw
+nohup /usr/local/bin/orca_6_1_1/orca bs.inp &gt; bs.out &amp;
+nohup /usr/local/bin/orca_6_1_1/orca triplet_sp.inp &gt; triplet_sp.out &amp;   # after bs.out has finished
+nohup /usr/local/bin/orca_6_1_1/orca triplet.inp &gt; triplet.out &amp;
+grep -E "Expectation value of &lt;S\*\*2&gt;|FINAL SINGLE POINT ENERGY" bs.out triplet_sp.out triplet.out</pre>
+<ul>
+<li>BS optimization: N=N 1.254 → 1.297 Å, CNN 126.6° → 120.7° (both sides), 12.0 kJ/mol below the BS singlet at the RKS geometry.
+</li>
+<li>Yamaguchi projection at the BS geometry (same geometry, D3 −0.008119521 Eh identical and cancels): E(S) = E(BS) + ⟨S²⟩BS / (⟨S²⟩T − ⟨S²⟩BS) · (E(BS) − E(T)).
+</li>
+<li>The triplet lies below the BS singlet, so the projected singlet is higher than E(BS).
+</li>
+<li>The projected singlet is evaluated at the BS-optimized geometry, not at its own minimum.
+</li></ul>
+<table>
+<tr><th>State</th><th>⟨S²⟩</th><th>E / Eh</th><th>E − E(trans) / kJ mol⁻¹</th></tr>
+<tr><td>BS singlet, opt.</td><td>1.098</td><td>−572.736426405</td><td>139.55</td></tr>
+<tr><td>singlet, Yamaguchi projection</td><td>0</td><td>−572.730347419</td><td>155.51</td></tr>
+<tr><td>triplet, BS geometry</td><td>2.088</td><td>−572.741911827</td><td>125.14</td></tr>
+<tr><td>triplet, opt.</td><td>2.080</td><td>−572.742273570</td><td>124.19</td></tr>
+</table>
+<h2>Torsion profile: broken-symmetry single points (<code>torsion_bs_scan/</code>)</h2>
+<p>UKS BrokenSym 1,1 single points on the torsion lower-envelope geometries 130–50° (03-scan, RKS-optimized; same files as <code>05-zindo/torsion/p010–p026.xyz</code>), input as <code>torsion90/uks_bs.inp</code> with 3 cores, run one after another (<code>run.sh</code>), 19–27 min per point.</p>
+<pre>bash run.sh    # started with setsid nohup
+grep -E "&lt;S\*\*2&gt;\(BrokenSym\)|FINAL SINGLE POINT ENERGY" t*.out
+python ../../scripts/scan_envelope.py    # BS curve and &lt;S²&gt; panel in 03-scan/torsion_profile.png</pre>
+<ul>
+<li>All points: ORCA TERMINATED NORMALLY, SCF converged for the triplet and the BS solution.</li>
+<li>Checks: <code>t090</code> reproduces <code>torsion90/uks_bs.out</code> (−572.731856413 Eh); <code>t050</code> collapses to the closed-shell solution (⟨S²⟩ = 0) and equals the RKS scan point within 2·10⁻⁷ Eh.</li>
+<li>FINAL SINGLE POINT ENERGY is the BS singlet including D3.</li>
+<li>⟨S²⟩ at 130° is still 0.033, so the unstable region extends slightly beyond 130° (135° not computed).</li>
+</ul>
+<table>
+<tr><th>CNNC / °</th><th>⟨S²⟩ BS</th><th>E(BS) / Eh</th><th>E(BS) − E(trans) / kJ mol⁻¹</th><th>E(RKS) − E(trans) / kJ mol⁻¹</th><th>BS − RKS / kJ mol⁻¹</th></tr>
+<tr><td>50</td><td>0.0000</td><td>−572.751175090</td><td>100.82</td><td>100.82</td><td>0.00</td></tr>
+<tr><td>55</td><td>0.2072</td><td>−572.746919764</td><td>112.00</td><td>112.93</td><td>−0.93</td></tr>
+<tr><td>60</td><td>0.4197</td><td>−572.743155020</td><td>121.88</td><td>126.21</td><td>−4.33</td></tr>
+<tr><td>65</td><td>0.6058</td><td>−572.739966615</td><td>130.25</td><td>140.59</td><td>−10.34</td></tr>
+<tr><td>70</td><td>0.7603</td><td>−572.737350068</td><td>137.12</td><td>155.93</td><td>−18.81</td></tr>
+<tr><td>75</td><td>0.8824</td><td>−572.735271671</td><td>142.58</td><td>172.04</td><td>−29.46</td></tr>
+<tr><td>80</td><td>0.9737</td><td>−572.733727911</td><td>146.63</td><td>188.68</td><td>−42.05</td></tr>
+<tr><td>85</td><td>1.0357</td><td>−572.732633564</td><td>149.50</td><td>205.62</td><td>−56.12</td></tr>
+<tr><td>90</td><td>1.0710</td><td>−572.731856413</td><td>151.54</td><td>222.62</td><td>−71.07</td></tr>
+<tr><td>95</td><td>1.0480</td><td>−572.733204592</td><td>148.00</td><td>208.90</td><td>−60.89</td></tr>
+<tr><td>100</td><td>0.9870</td><td>−572.734826823</td><td>143.75</td><td>189.40</td><td>−45.66</td></tr>
+<tr><td>105</td><td>0.8991</td><td>−572.737086947</td><td>137.81</td><td>170.15</td><td>−32.34</td></tr>
+<tr><td>110</td><td>0.7817</td><td>−572.739954554</td><td>130.28</td><td>151.29</td><td>−21.01</td></tr>
+<tr><td>115</td><td>0.6353</td><td>−572.743513592</td><td>120.94</td><td>132.96</td><td>−12.02</td></tr>
+<tr><td>120</td><td>0.4615</td><td>−572.747777054</td><td>109.74</td><td>115.29</td><td>−5.55</td></tr>
+<tr><td>125</td><td>0.2599</td><td>−572.752689765</td><td>96.85</td><td>98.40</td><td>−1.55</td></tr>
+<tr><td>130</td><td>0.0325</td><td>−572.758188312</td><td>82.41</td><td>82.43</td><td>−0.02</td></tr>
+</table>
+<h2>Inversion TS (<code>inversion/</code>)</h2>
+<p>Start: point 180° of <code>03-scan/inversion_envelope.xyz</code> (<code>inversion_start.xyz</code>), 8 cores, 42 min.</p>
+<pre>! wB97X-D3 def2-TZVP DefGrid3 TightOpt VeryTightSCF OptTS Freq
+%geom Calc_Hess true end</pre>
+<pre>cp inversion_start.xyz inversion.xyz
+nohup /usr/local/bin/orca_6_1_1/orca inversion.inp &gt; inversion.out &amp;
+grep -A6 "Geometry convergence" inversion.out | tail -6
+grep "imaginary mode" inversion.out | tail -1
+grep -E "FINAL SINGLE POINT ENERGY|Zero point energy|Total enthalpy  |Final Gibbs free energy" inversion.out | tail -4</pre>
+<ul>
+<li>Converged after 2 cycles (gradient and step criteria met; last energy change 9.8·10⁻⁶ Eh above TolE 1·10⁻⁶). The TS lies 0.02 kJ/mol above the scan point.
+</li>
+<li>Exactly one imaginary mode, −421.44 cm⁻¹. Displacing along it bends C2–N0=N1 (largest amplitudes on N0 and C2) and leads to CNNC 180° on one side and 0° on the other.
+</li>
+<li>TS geometry: C2–N0=N1 179.4°, N0=N1–C13 116.4°, N=N 1.209 Å.
+</li>
+<li>The output contains two thermochemistry blocks (initial Hessian, final frequencies); the values below are from the last one. The imaginary mode is not included in the thermochemistry.
+</li></ul>
+<table>
+<tr><th></th><th>E / Eh</th><th>ZPE / Eh</th><th>H / Eh</th><th>G / Eh</th></tr>
+<tr><td>TS</td><td>−572.725993661</td><td>0.19052383</td><td>−572.52390013</td><td>−572.57205784</td></tr>
+</table>
+<p>Barriers (kJ/mol, gas phase, 298.15 K; minima from <code>02-freq</code>):</p>
+<table>
+<tr><th></th><th>ΔE‡</th><th>ΔE‡ + ZPE</th><th>ΔH‡</th><th>ΔG‡</th></tr>
+<tr><td>TS − cis</td><td>116.02</td><td>110.96</td><td>110.84</td><td>108.38</td></tr>
+<tr><td>TS − trans</td><td>166.94</td><td>161.39</td><td>160.82</td><td>160.81</td></tr>
+</table>
+<p>Ea = ΔH‡(TS − cis) + RT = 113.32 kJ/mol (unimolecular gas-phase reaction, 298.15 K).</p>
+</body></html>

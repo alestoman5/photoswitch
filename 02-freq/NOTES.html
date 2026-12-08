@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>02-freq</title>
+<link rel="stylesheet" href="../notes.css"></head>
+<body>
+<h1>02-freq</h1>
+<p>Analytic frequencies on the <code>01-opt</code> geometries, ωB97X-D3/def2-TZVP, <code>DefGrid3 VeryTightSCF Freq</code>. Thermochemistry at 298.15 K, 1 atm (ORCA defaults).</p>
+<h2>Procedure</h2>
+<pre>nohup /usr/local/bin/orca_6_1_1/orca trans.inp &gt; trans.out &amp;
+grep "imaginary mode" trans.out
+grep -A12 "VIBRATIONAL FREQUENCIES" trans.out
+grep -E "FINAL SINGLE POINT ENERGY|Zero point energy|Total enthalpy  |Final Gibbs free energy" trans.out</pre>
+<h2>Results</h2>
+<table>
+<tr><th>Isomer</th><th>Imaginary modes</th><th>Lowest frequency / cm⁻¹</th><th>E / Eh</th><th>ZPE / Eh</th><th>H / Eh</th><th>G / Eh</th></tr>
+<tr><td>trans</td><td>0</td><td>11.96</td><td>−572.789576823</td><td>0.19263612</td><td>−572.58515177</td><td>−572.63330568</td></tr>
+<tr><td>cis</td><td>0</td><td>40.59</td><td>−572.770182344</td><td>0.19245172</td><td>−572.56611586</td><td>−572.61333818</td></tr>
+</table>
+<p>cis − trans (1 Eh = 2625.4996 kJ/mol):</p>
+<table>
+<tr><th>ΔE</th><th>ΔE + ZPE</th><th>ΔH</th><th>ΔG</th></tr>
+<tr><td>50.92 kJ/mol</td><td>50.44 kJ/mol</td><td>49.98 kJ/mol</td><td>52.42 kJ/mol</td></tr>
+</table>
+<p>Single-point energies agree with the end of the optimization within 2·10⁻⁶ Eh.</p>
+</body></html>

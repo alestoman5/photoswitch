@@ -22,12 +22,12 @@ pathways and excited states. Student project, UCT Prague (VŠCHT).
 | [`01-opt/`](01-opt/) | done | trans/cis geometry optimization, ωB97X-D3/def2-TZVP, DefGrid3 |
 | [`02-freq/`](02-freq/) | done | frequencies (no imaginary modes), relative stability |
 | [`03-scan/`](03-scan/) | done | relaxed scans: CNNC torsion and CNN inversion, lower envelope |
-| [`04-isomerization/`](04-isomerization/) | done | isomerization energies: B3LYP/6-31G*, PM6 (MOPAC) |
+| [`04-isomerization/`](04-isomerization/) | done | isomerization energies: B3LYP/6-31G*, PM6 and PM3 (MOPAC) |
 | [`05-zindo/`](05-zindo/) | done | ZINDO/S + CIS excitation energies along the scan envelopes |
 | [`06-orbitals/`](06-orbitals/) | done | ZINDO/S orbitals and character of S1, S2 at trans and cis |
-| [`07-ts/`](07-ts/) | done | closed-shell stability at torsion 90°, inversion transition state and barriers |
+| [`07-ts/`](07-ts/) | done | closed-shell stability at torsion 90°, broken-symmetry torsion profile, inversion transition state and barriers |
 
-The procedure for each stage (commands in order) is in its `NOTES.md`.
+The procedure for each stage (commands in order) is in its `NOTES.html`.
 
 ## Requirements
 
