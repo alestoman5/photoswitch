@@ -27,6 +27,8 @@ pathways and excited states. Student project, UCT Prague (VŠCHT).
 | [`06-orbitals/`](06-orbitals/) | done | ZINDO/S orbitals and character of S1, S2 at trans and cis |
 | [`07-ts/`](07-ts/) | done | closed-shell stability at torsion 90°, broken-symmetry torsion profile, inversion transition state and barriers |
 
+The report is [`report/protokol.pdf`](report/protokol.pdf) (Czech, PDF/A-2b); its scan and state figures come from `scripts/report_figures.py`.
+
 The procedure for each stage (commands in order) is in its `NOTES.html`.
 
 ## Requirements
