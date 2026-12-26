@@ -1,0 +1,81 @@
+% Učebnice k obhajobě. Překlad: xelatex main.tex (2x) v tomto adresáři;
+% grafy se čtou přímo z dat projektu (../../03-scan, ../../05-zindo, ../../06-orbitals).
+\newcommand{\booklang}{czech}
+\newcommand{\runninghead}{Fotopřepínače: teorie k obhajobě}
+\newcommand{\lblProof}{Odvození}
+\input{preamble}
+\usepackage{icomma,graphicx,caption,multicol,newunicodechar}
+\newunicodechar{°}{\ensuremath{^\circ}}
+\captionsetup{font=small,labelfont={bf,sf},skip=5pt}
+\newcommand{\wb}{$\omega$B97X-D3}
+\newcommand{\kj}{kJ\,mol$^{-1}$}
+\newcommand{\icm}{cm$^{-1}$}
+\newcommand{\Ssq}{\langle \hat S^2\rangle}
+\newcommand{\npi}{$\mathrm n\,{\to}\,\pi^*$}
+\newcommand{\ppi}{$\pi\,{\to}\,\pi^*$}
+\newcommand{\bra}[1]{\langle #1|}\newcommand{\ket}[1]{|#1\rangle}
+\pgfplotsset{/pgf/number format/use comma,every axis/.append style={tick label style={font=\scriptsize},label style={font=\small},
+  legend style={font=\scriptsize,draw=none,fill=white,fill opacity=0.85,text opacity=1},legend cell align=left}}
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+ \fill[ink] (current page.north west) rectangle ($(current page.north east)+(0,-12.2cm)$);
+ % trans -> cis motiv
+ \begin{scope}[shift={($(current page.north west)+(5.2cm,-9.6cm)$)},line width=1.6pt,white]
+  \coordinate (N1) at (-0.45,-0.3); \coordinate (N2) at (0.45,0.3);
+  \draw (N1)--(N2); \draw ($(N1)+(-0.08,0.13)$)--($(N2)+(-0.08,0.13)$);
+  \draw (N1)--(-1.25,0.25); \draw (N2)--(1.25,-0.25);
+  \draw[accA!60] (-1.95,0.62) +(-27:0.8) \foreach \a in {33,93,...,333}{ -- +(\a:0.8)} -- cycle;
+  \draw[accA!60] (1.95,-0.62) +(-27:0.8) \foreach \a in {33,93,...,333}{ -- +(\a:0.8)} -- cycle;
+ \end{scope}
+ \begin{scope}[shift={($(current page.north west)+(15.6cm,-9.2cm)$)},line width=1.6pt,white]
+  \draw (-0.55,0.5)--(0.55,0.5); \draw (-0.45,0.36)--(0.45,0.36);
+  \draw (-0.55,0.5)--(-1.05,-0.3); \draw (0.55,0.5)--(1.05,-0.3);
+  \draw[accB!80] (-1.45,-0.99) +(0:0.8) \foreach \a in {60,120,...,300}{ -- +(\a:0.8)} -- cycle;
+  \draw[accB!80] (1.45,-0.99) +(0:0.8) \foreach \a in {60,120,...,300}{ -- +(\a:0.8)} -- cycle;
+ \end{scope}
+ \draw[-{Stealth[length=3mm]},accC!50!white,line width=1.6pt] ($(current page.north west)+(8.9cm,-9.2cm)$) -- node[above,text=white,font=\sffamily\small]{$h\nu$} +(3.4,0);
+ \draw[-{Stealth[length=3mm]},accB!80,line width=1.6pt] ($(current page.north west)+(12.3cm,-9.9cm)$) -- node[below,text=white,font=\sffamily\small]{$h\nu'$ nebo teplo} +(-3.4,0);
+ \node[anchor=north west,text=white,font=\sffamily\bfseries\fontsize{12}{14}\selectfont] at ($(current page.north west)+(2.4cm,-2.3cm)$) {TEORIE K OBHAJOBĚ PROJEKTU};
+ \node[anchor=north west,text=white,font=\sffamily\bfseries\fontsize{32}{39}\selectfont,align=left] at ($(current page.north west)+(2.4cm,-3.1cm)$) {Fotopřepínače:\\izomerace azobenzenu};
+ \node[anchor=north west,text=ink,font=\sffamily\fontsize{14}{20}\selectfont,align=left,text width=16cm] at ($(current page.north west)+(2.4cm,-13.6cm)$) {%
+  {\color{accA}\rule{7pt}{7pt}}\ \ Jak se počítá energie molekuly: HF, DFT, \wb\\[4pt]
+  {\color{accB}\rule{7pt}{7pt}}\ \ Plocha $S_0$: minima, skeny, diradikál, bariéry, PM6\\[4pt]
+  {\color{accC}\rule{7pt}{7pt}}\ \ Excitované stavy: ZINDO/S, orbitaly, fotoizomerace\\[4pt]
+  {\color{ink}\rule{7pt}{7pt}}\ \ Obhajoba: slabá místa, otázky a odpovědi, tahák};
+ \node[anchor=south west,text=gray,font=\sffamily\small,align=left] at ($(current page.south west)+(2.4cm,2.2cm)$) {bakalářská úroveň · VŠCHT Praha · prosinec 2026};
+\end{tikzpicture}
+\end{titlepage}
+
+\chapter*{Jak s textem pracovat}
+\thispagestyle{plain}
+Text vysvětluje teorii za každým krokem projektu: co se počítalo, proč právě takhle a co z~výsledku plyne.
+Všechna čísla označená jako výsledky pocházejí z~výstupů a~poznámek v~repozitáři. Kapitoly jdou ve stejném pořadí
+jako protokol.
+
+\medskip
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\tabhead{Rámeček} & \tabhead{K čemu slouží}\\\midrule
+\textcolor{keyc}{\sffamily\bfseries \lblKey} & jádro kapitoly, které je třeba umět říct vlastními slovy\\
+\textcolor{defc}{\sffamily\bfseries \lblDef} & přesné vymezení pojmu\\
+\textcolor{proofc}{\sffamily\bfseries \lblProof} & krátké odvození, na které se může komise zeptat\\
+\textcolor{exc}{\sffamily\bfseries \lblEx} & konkrétní čísla z~projektu\\
+\textcolor{warnc}{\sffamily\bfseries \lblWarn} & past nebo místo, kde je třeba výsledek formulovat opatrně\\\bottomrule
+\end{tabularx}
+
+\medskip
+\textbf{Málo času?} Přečti kapitolu~1, rámečky \emph{Klíčová myšlenka} a~\emph{Co si z~kapitoly odnést}, a~celou
+kapitolu~12 (slabá místa, otázky s~odpověďmi, tahák).
+
+\setcounter{tocdepth}{1}
+\chapter*{Obsah}\thispagestyle{plain}
+\begingroup\small\setlength{\parskip}{0pt}\setlength{\columnsep}{9mm}
+\makeatletter\begin{multicols}{2}\raggedright\@starttoc{toc}\end{multicols}\makeatother\endgroup
+\mainmatter
+\input{k1}
+\input{k2}
+\input{k3}
+\input{k4}
+\end{document}

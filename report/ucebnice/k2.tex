@@ -1,0 +1,275 @@
+% ================= ZÁKLADNÍ STAV =================
+\colorlet{acc}{accB}
+\chapter{Minima, frekvence a termochemie}
+\begin{klic}
+Minimum i~tranzitní stav mají nulový gradient. Rozliší je až druhé derivace: minimum nemá žádnou imaginární frekvenci,
+tranzitní stav právě jednu.
+\end{klic}
+
+\section{Plocha potenciální energie a optimalizace}
+Azobenzen má $N=24$ atomů, plocha má tedy $3N-6=66$ rozměrů. Optimalizace na ní hledá bod s~nulovým gradientem.
+ORCA používá \textbf{kvazi-newtonovské} metody: gradient počítá přesně, matici druhých derivací (Hessián) odhadne a~v~každém kroku opravuje:
+\begin{vzorec}
+\[ \Delta\mathbf q = -\mathbf H^{-1}\mathbf g,\qquad g_i = \frac{\partial E}{\partial q_i},\quad H_{ij} = \frac{\partial^2 E}{\partial q_i\,\partial q_j} \]
+\end{vzorec}
+Optimalizace najde \emph{nejbližší} minimum k~výchozí geometrii. Z~trans tak nikdy sama nepřejde přes bariéru do cis; proto se oba izomery počítaly zvlášť.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[>=Stealth]
+\begin{axis}[width=12cm,height=5.8cm,xmin=-0.3,xmax=3.5,ymin=-0.45,ymax=3.1,axis lines=left,xtick=\empty,ytick=\empty,
+ xlabel={reakční koordináta},ylabel={energie},clip=false]
+ \addplot[accB,very thick,domain=-0.25:3.4,samples=200]{ (x<1.6)*(1.1*(1-cos(deg(3.14159*x/1.6)))) + (x>=1.6)*(0.75+1.45*0.5*(1+cos(deg(3.14159*(x-1.6)/1.5)))) };
+ \node[font=\small,align=center] at (axis cs:0.02,-0.18) {trans};
+ \node[font=\small] at (axis cs:3.1,0.5) {cis};
+ \node[font=\small,align=center] at (axis cs:1.6,2.72) {TS: jedna imaginární\\frekvence};
+ \draw[dashed,gray] (axis cs:0,0) -- (axis cs:3.4,0);
+ \draw[dashed,gray] (axis cs:3.1,0.75) -- (axis cs:2.35,0.75);
+ \draw[<->,accA,thick] (axis cs:2.4,0.0) -- node[left,font=\small]{$\Delta E$} (axis cs:2.4,0.75);
+ \draw[dashed,gray] (axis cs:0.6,2.2) -- (axis cs:1.6,2.2);
+ \draw[<->,accC,thick] (axis cs:0.62,0) -- node[left,font=\small]{$\Delta E^\ddagger$} (axis cs:0.62,2.2);
+\end{axis}
+\end{tikzpicture}
+\caption{Řez plochou $S_0$ podél reakční koordináty (schéma). V~minimech křivka zakřivená nahoru ve všech směrech, v~TS v~jednom směru dolů.}
+\end{figure}
+
+\section{Frekvence}
+Kolem stacionárního bodu nahradíme plochu parabolou. Vlastní čísla $k$ hmotnostně váženého Hessiánu dávají vlnočty normálních kmitů:
+\begin{vzorec}
+\[ \tilde\nu = \frac{1}{2\pi c}\sqrt{k} \]
+\end{vzorec}
+\begin{itemize}
+ \item $k>0$: energie při výchylce roste, reálná frekvence.
+ \item $k<0$: energie při výchylce klesá, odmocnina ze záporného čísla $\Rightarrow$ \textbf{imaginární frekvence}. ORCA ji píše se znaménkem minus.
+ \item Frekvence se musí počítat \emph{stejnou metodou} jako optimalizace, jinak bod není stacionární.
+\end{itemize}
+\begin{priklad}{výsledky}
+trans: 66 kmitů, nejnižší $+12,0$ \icm. cis: nejnižší $+40,6$ \icm. Oba izomery jsou tedy minima.
+TS inverze: jedna imaginární frekvence $-421$ \icm.
+\end{priklad}
+
+\section{Od elektronové energie ke \texorpdfstring{$\Delta H$ a $\Delta G$}{dH a dG}}
+Elektronová energie patří nehybným jádrům při 0~K. Experiment měří entalpii při 298~K. Rozdíl dopočítáme statistickou termodynamikou:
+\begin{vzorec}
+\[ E_{\mathrm{ZPE}} = \sum_i \tfrac12 hc\tilde\nu_i,\qquad H = E_{\mathrm{el}} + E_{\mathrm{ZPE}} + E_{\mathrm{term}}(T) + RT,\qquad G = H - TS \]
+\end{vzorec}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\tabhead{cis $-$ trans / \kj} & $\Delta E$ & $\Delta E+\mathrm{ZPE}$ & $\Delta H$ & $\Delta G$\\\midrule
+\wb/def2-TZVP & 50,9 & 50,4 & 50,0 & 52,4\\\bottomrule
+\end{tabular}
+\end{center}
+Opravy jsou malé, protože oba izomery mají stejné vazby a~podobné kmity; z~velké části se odečtou.
+$\Delta G > \Delta H$ znamená, že trans má větší entropii: má měkčí kmity.
+
+\begin{priklad}{kolik cis je v~rovnováze ve tmě}
+$K = \mathrm e^{-\Delta G/RT} = \mathrm e^{-52,4/2,479} \approx 7\cdot10^{-10}$. Bez světla je v~rovnováze prakticky čisté trans.
+Cis existuje jen díky bariéře, ne díky stabilitě.
+\end{priklad}
+
+\begin{pozor}
+Protokol píše „harmonická aproximace“. Přesněji: ORCA standardně počítá vibrační \emph{entropii} metodou \textbf{quasi-RRHO} (Grimme), kde kmity pod
+zhruba 100~\icm\ plynule přecházejí na volnou rotaci. Čistě harmonická entropie totiž pro $\tilde\nu\to0$ roste nade všechny meze.
+Přepočet z~frekvencí projektu dává čistě harmonicky $\Delta G \approx 54,1$ místo 52,4 \kj. $\Delta H$ a~ZPE se nemění.
+\end{pozor}
+
+\begin{shrnuti}
+\begin{itemize}
+ \item Nulový gradient nestačí, vždy je třeba frekvence.
+ \item S~experimentální entalpií se srovnává $\Delta H$, ne $\Delta E$.
+ \item Nejméně jistá veličina je $\Delta G$, kvůli nízkým frekvencím.
+\end{itemize}
+\end{shrnuti}
+
+% -------------------------------------------------
+\chapter{Dvě cesty z trans do cis}
+\begin{klic}
+Relaxovaný sken drží jednu souřadnici pevně a~všechny ostatní nechá zoptimalizovat. Dá řez plochou podél zvolené souřadnice, ne automaticky
+skutečnou reakční cestu.
+\end{klic}
+
+\section{Torze a inverze}
+\begin{figure}[h]\centering
+\begin{tikzpicture}[>=Stealth,font=\small,line width=1pt]
+ \begin{scope}
+  \node[accA] (a) at (0,0) {N}; \node[accA] (b) at (1.5,0) {N};
+  \draw[accA,double,double distance=2pt] (a)--(b);
+  \draw (a)--(-0.7,1.0) node[above]{Ph}; \draw (b)--(2.2,-1.0) node[below]{Ph};
+  \draw[->,accB,very thick] (0.55,-0.45) arc[start angle=-160,end angle=160,x radius=0.22,y radius=0.5];
+  \node[align=center] at (0.75,-2.2) {\textbf{torze}: rotace kolem N=N\\souřadnice: dihedrál CNNC $180°\to0°$\\vazba $\pi$ se \textbf{trhá}};
+ \end{scope}
+ \begin{scope}[shift={(7.4,0)}]
+  \node[accA] (a) at (0,0) {N}; \node[accA] (b) at (1.5,0) {N};
+  \draw[accA,double,double distance=2pt] (a)--(b);
+  \draw (a)--(-0.7,1.0) node[above]{Ph}; \draw (b)--(2.2,-1.0) node[below]{Ph};
+  \draw[dashed] (a)--(-1.25,0); \draw[dashed] (a)--(-0.7,-1.0);
+  \draw[->,accB,very thick] (-0.95,0.95) arc[start angle=135,end angle=225,radius=1.3];
+  \node[align=center] at (0.75,-2.2) {\textbf{inverze}: překlopení na jednom N\\souřadnice: úhel CNN $115°\to180°\to123°$\\vazba $\pi$ \textbf{zůstává}};
+ \end{scope}
+\end{tikzpicture}
+\caption{Dva mezní mechanismy izomerace.}
+\end{figure}
+
+Při inverzi projde dusík lineárním uspořádáním: hybridizace sp$^2\to$ sp a~volný pár se přesune do čistého orbitalu~p. Vazba $\pi$ přitom přežije,
+proto stačí uzavřená slupka. Při torzi se orbitaly p na sousedních dusících natáčejí proti sobě a~překryv klesá jako $\cos\theta$; u~$90°$ je nulový.
+
+\section{Profil torze}
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=13.5cm,height=7.2cm,xmin=0,xmax=180,x dir=reverse,ymin=-8,ymax=290,axis lines=left,
+ xlabel={dihedrální úhel CNNC / °},ylabel={$E-E(\text{trans})$ / \kj},xtick={0,30,...,180},
+ legend style={at={(0.02,0.98)},anchor=north west}]
+ \addplot[accB!25,line width=7pt] table[x index=0,y index=1]{../../03-scan/torsion_envelope.dat};
+ \addlegendentry{dolní obálka}
+ \addplot[accB,thick,mark=*,mark size=1.3pt] coordinates {
+ (180,0)(175,.84)(170,3.37)(165,7.63)(160,13.64)(155,21.32)(150,30.61)(145,41.47)(140,53.82)(135,67.53)(130,82.43)(125,98.40)(120,115.29)(115,132.96)(110,151.29)(105,170.15)(100,189.40)(95,208.90)(90,228.56)(85,248.27)(80,267.78)(75,172.04)(70,155.93)(65,140.59)(60,126.21)(55,112.93)(50,100.82)(45,90)(40,80.52)(35,72.37)(30,65.56)(25,60.07)(20,55.88)(15,52.96)(10,51.30)(5,50.87)(0,51.69)};
+ \addlegendentry{RKS, sken z~trans}
+ \addplot[ink,thick,dashed,mark=square*,mark size=1.6pt] coordinates {(95,239.42)(90,222.62)(85,205.62)(80,188.68)};
+ \addlegendentry{RKS, sken zpět ze $75°$}
+ \addplot[accC,very thick,mark=diamond*,mark size=1.8pt] coordinates {
+ (130,82.41)(125,96.85)(120,109.74)(115,120.94)(110,130.28)(105,137.81)(100,143.75)(95,148.00)(90,151.54)(85,149.50)(80,146.63)(75,142.58)(70,137.12)(65,130.25)(60,121.88)(55,112.00)(50,100.82)};
+ \addlegendentry{BS singlet (UKS)}
+\end{axis}
+\end{tikzpicture}
+\caption{Torze CNNC, \wb/def2-TZVP, data projektu. RKS má dvě větve a~hrot, BS křivka je hladká.}\label{fig:tor}
+\end{figure}
+
+\textbf{Proč sken skáče?} Na obr.~\ref{fig:tor} mezi $80°$ a~$75°$ klesne energie o~96 \kj. Optimalizace v~každém bodě startuje z~předchozí geometrie a~orbitalů,
+takže systém zůstává v~jednom řešení SCF i~tehdy, když už existuje nižší. Drží se ho, dokud nepřestane být udržitelné; pak přeskočí. Je to \textbf{hystereze}.
+
+\begin{priklad}{test prohozených orbitalů u~$80°$}
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \tabhead{orbitaly horní větve} & \tabhead{orbitaly dolní větve}\\\midrule
+geometrie horní větve & 267,8 & 226,1\\
+geometrie dolní větve & 301,5 & 188,7\\\bottomrule
+\end{tabular}\quad (\kj)
+\end{center}
+Na \emph{téže} geometrii existují dvě uzavřenoslupková řešení. Z~rozdílu větví 79 \kj\ připadá 42 na jiné orbitaly a~37 na relaxaci geometrie.
+\end{priklad}
+
+\begin{definice}{dolní obálka}
+Pro každou hodnotu souřadnice se vezme nejnižší energie ze všech větví. Základní stav je z~definice ten nejnižší. Kde se větve kříží,
+vznikne \textbf{hrot}: není tam nulový gradient, takže to není tranzitní stav.
+\end{definice}
+
+\section{Profil inverze}
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=13.5cm,height=5.6cm,xmin=113,xmax=237,ymin=-5,ymax=185,axis lines=left,
+ xlabel={úhel CNN / ° (trans $\to$ lineární $\to$ cis)},ylabel={$E-E(\text{trans})$ / \kj},
+ xtick={120,140,160,180,200,220},xticklabels={120,140,160,180,160,140},legend style={at={(0.5,0.05)},anchor=south}]
+ \addplot[accB,thick,mark=*,mark size=1.3pt] table[x index=0,y index=1]{../../03-scan/inversion_envelope.dat};
+ \addlegendentry{dolní obálka}
+ \addplot[ink,thick,dashed,mark=square*,mark size=1.5pt] coordinates {(140,70.2)(145,94.0)(150,118.3)(155,141.9)(160,139.4)};
+ \addlegendentry{sken z~trans (planární větev)}
+\end{axis}
+\end{tikzpicture}
+\caption{Inverze na jednom dusíku, data projektu. Maximum leží u~lineárního CNN.}
+\end{figure}
+I~tady jsou dvě větve: mezi $155°$ a~$160°$ se invertující fenyl vytočí kolmo k~rovině. Lineární dusík má volný pár v~orbitalu~p a~kolmý fenyl s~ním může konjugovat.
+Je to geometrický přechod, ne rozpad vazby, proto je skok malý (2,5 \kj).
+
+\begin{shrnuti}
+\begin{itemize}
+ \item Torze trhá vazbu $\pi$, inverze ne. Z~toho plyne všechno ostatní.
+ \item Skok ve skenu = systém přešel na jinou větev. Pomůže sken z~druhé strany a~dolní obálka.
+ \item Maximum skenu je jen odhad TS. Hrot dvou větví není ani to.
+\end{itemize}
+\end{shrnuti}
+
+% -------------------------------------------------
+\chapter{Torze 90° a diradikál}
+\begin{klic}
+Když se vazba $\pi$ roztrhne, zůstanou dva elektrony ve dvou stejně vysokých orbitalech. Uzavřená slupka je nutí být ve stejném orbitalu,
+což je špatně o~desítky \kj. Broken symmetry jim dovolí být každý jinde.
+\end{klic}
+
+\section{Co se děje s orbitaly}
+\begin{figure}[h]\centering
+\begin{tikzpicture}[>=Stealth,font=\small]
+ \begin{scope}
+  \draw[very thick] (0,0)--(1.4,0) node[right]{$\pi$}; \draw[very thick] (0,2.6)--(1.4,2.6) node[right]{$\pi^*$};
+  \draw[->,accB,very thick] (0.55,-0.3)--(0.55,0.35); \draw[<-,accB,very thick] (0.85,-0.3)--(0.85,0.35);
+  \node[align=center] at (0.7,-1.0) {CNNC $180°$\\velká mezera};
+ \end{scope}
+ \begin{scope}[shift={(4.2,0)}]
+  \draw[very thick] (0,0.6)--(1.4,0.6) node[right]{$\pi$}; \draw[very thick] (0,2.0)--(1.4,2.0) node[right]{$\pi^*$};
+  \draw[->,accB,very thick] (0.55,0.3)--(0.55,0.95); \draw[<-,accB,very thick] (0.85,0.3)--(0.85,0.95);
+  \node[align=center] at (0.7,-1.0) {CNNC $130°$\\mezera klesá};
+ \end{scope}
+ \begin{scope}[shift={(8.4,0)}]
+  \draw[very thick] (0,1.3)--(1.1,1.3) node[below=9pt,pos=0.5]{p$_{\mathrm A}$}; \draw[very thick] (1.7,1.3)--(2.8,1.3) node[below=9pt,pos=0.5]{p$_{\mathrm B}$};
+  \draw[->,accB,very thick] (0.55,1.0)--(0.55,1.65); \draw[<-,accB,very thick] (2.25,1.0)--(2.25,1.65);
+  \node[align=center] at (1.4,-1.0) {CNNC $90°$\\degenerace: diradikál};
+ \end{scope}
+\end{tikzpicture}
+\caption{Zánik vazby $\pi$ při torzi (zjednodušený model dvou elektronů ve dvou orbitalech).}
+\end{figure}
+
+\begin{dukaz}{proč uzavřená slupka selže}
+\textbf{Krok 1.} Dva orbitaly p$_{\mathrm A}$, p$_{\mathrm B}$ (značíme A, B). Vazebný orbital: $\pi = (A+B)/\sqrt2$ (překryv zanedbáme).\\
+\textbf{Krok 2.} Oba elektrony v~$\pi$, prostorová část:
+\[ \pi(1)\pi(2) = \tfrac12\bigl[\underbrace{A(1)B(2)+B(1)A(2)}_{\text{kovalentní}} + \underbrace{A(1)A(2)+B(1)B(2)}_{\text{iontová}}\bigr] \]
+\textbf{Krok 3.} Polovina váhy patří iontovým strukturám N$^+$N$^-$, a~to při \emph{jakékoli} torzi. U~rozpojené vazby je to nesmysl: oba elektrony na jednom dusíku
+stojí velkou odpudivou energii. RKS proto energii u~$90°$ nadhodnocuje. Stejný problém má RHF při disociaci H$_2$. \hfill$\blacksquare$
+\end{dukaz}
+
+\section{Test stability}
+SCF najde řešení s~nulovou první derivací podle orbitalů. Je to ale minimum? Rozhodne \textbf{matice stability}: druhé derivace energie podle rotací orbitalů.
+Záporné vlastní číslo znamená, že existuje řešení s~nižší energií, tady s~různými orbitaly pro $\alpha$ a~$\beta$.
+\begin{priklad}{výsledek u~$90°$}
+RKS: nejnižší vlastní číslo $-0,057\,E_{\mathrm h}$ $\Rightarrow$ nestabilní. Po přechodu na UKS $+0,020\,E_{\mathrm h}$ $\Rightarrow$ stabilní.
+Test je obdoba frekvencí: tam se testuje minimum vůči pohybu jader, tady vůči změně orbitalů.
+\end{priklad}
+
+\section{Broken symmetry}
+\begin{definice}{řešení s~narušenou symetrií (BS)}
+Jeden determinant UKS, ve kterém sedí elektron $\alpha$ na jednom centru a~elektron $\beta$ na druhém: $\ket{A\alpha\,B\beta}$.
+Energii popisuje rozumně, ale není to čistý singlet.
+\end{definice}
+Pro celkový spin $S$ platí $\Ssq = S(S+1)$: singlet 0, triplet 2. BS determinant je pro ideální diradikál směs půl na půl:
+\begin{vzorec}
+\[ \Phi_{\mathrm{BS}} = \tfrac{1}{\sqrt2}\bigl(\Psi_{\mathrm S}+\Psi_{\mathrm T}\bigr)\quad\Rightarrow\quad \Ssq_{\mathrm{BS}} = \tfrac12\cdot0+\tfrac12\cdot2 = 1 \]
+\end{vzorec}
+V~projektu vyšlo u~$90°$ $\Ssq = 1,07$, tedy téměř čistý diradikál. Po optimalizaci má jeden dusík spinovou populaci $+0,46$, druhý $-0,46$; zbytek je delokalizovaný do fenylů.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,xmin=45,xmax=135,x dir=reverse,ymin=0,ymax=1.2,axis lines=left,
+ xlabel={CNNC / °},ylabel={$\langle S^2\rangle$ řešení BS},xtick={50,60,...,130}]
+ \addplot[accC,thick,mark=diamond*,fill=accC!12] coordinates {(130,.0325)(125,.2599)(120,.4615)(115,.6353)(110,.7817)(105,.8991)(100,.9870)(95,1.048)(90,1.071)(85,1.0357)(80,.9737)(75,.8824)(70,.7603)(65,.6058)(60,.4197)(55,.2072)(50,0)} \closedcycle;
+ \draw[dashed,gray] (axis cs:135,1)--(axis cs:45,1);
+ \node[font=\scriptsize,gray,anchor=south west] at (axis cs:134,1.0) {ideální diradikál};
+\end{axis}
+\end{tikzpicture}
+\caption{Diradikálový charakter podél torze, data projektu. U~$50°$ už BS splyne s~RKS.}
+\end{figure}
+
+\section{Yamaguchiho projekce}
+\begin{dukaz}{odstranění příměsi tripletu}
+\textbf{Krok 1.} BS je směs singletu a~tripletu s~podílem tripletu $c$: \ $E_{\mathrm{BS}} = (1-c)E_{\mathrm S} + cE_{\mathrm T}$.\\
+\textbf{Krok 2.} Stejně se skládá spin; singlet přispívá nulou: \ $\Ssq_{\mathrm{BS}} = c\,\Ssq_{\mathrm T}$ $\Rightarrow$ $c = \Ssq_{\mathrm{BS}}/\Ssq_{\mathrm T}$.\\
+\textbf{Krok 3.} Vyjádříme $E_{\mathrm S}$:
+\[ \boxed{E_{\mathrm S} = E_{\mathrm{BS}} + \frac{\Ssq_{\mathrm{BS}}}{\Ssq_{\mathrm T}-\Ssq_{\mathrm{BS}}}\,\bigl(E_{\mathrm{BS}}-E_{\mathrm T}\bigr)} \]
+\hfill$\blacksquare$
+\end{dukaz}
+\begin{priklad}{dosazení}
+Na geometrii BS: $E_{\mathrm{BS}}=139,6$, $E_{\mathrm T}=125,1$ \kj; $\Ssq$ 1,098 a~2,088.
+\[ E_{\mathrm S} = 139,55 + \frac{1,098}{0,990}\,(139,55-125,14) \approx 155,5\ \text{\kj} \]
+Triplet leží \emph{pod} BS, proto projekce singlet \emph{zvedne}. Kdyby ležel nad ním, singlet by klesl.
+\end{priklad}
+
+\section{Proč je triplet níž}
+Dva elektrony ve dvou téměř degenerovaných orbitalech: paralelní spiny snižují energii o~výměnný integrál (Hundovo pravidlo). U~$90°$ vychází triplet asi 30 \kj\ pod
+projektovaným singletem. U~minim je naopak nejnižší singlet, plochy $S_0$ a~$T_1$ se tedy podél torze musí dvakrát zkřížit. To je důležité pro termální mechanismus (kap.~7).
+
+\begin{shrnuti}
+\begin{itemize}
+ \item U~$90°$: RKS 222,6; BS 151,5 na stejné geometrii; BS po optimalizaci 139,6; po projekci 155,5; triplet 124,2 \kj.
+ \item $\Ssq\approx1$ = směs singletu a~tripletu = diradikál.
+ \item BS energie podél skenu jsou na geometriích RKS, jsou to tedy horní odhady energie BS.
+ \item Čistší řešení by byla vícereferenční metoda (CASSCF/NEVPT2) nebo spin-flip TD-DFT.
+\end{itemize}
+\end{shrnuti}

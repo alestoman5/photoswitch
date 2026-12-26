@@ -1,0 +1,401 @@
+\chapter{Tranzitní stav a rychlost přeměny}
+\begin{klic}
+Tranzitní stav je sedlo: maximum podél reakční cesty, minimum ve všech ostatních směrech. Jeho výška určuje rychlost, a~to exponenciálně.
+\end{klic}
+
+\section{Jak se TS hledá}
+Obyčejná optimalizace jde dolů, k~sedlu nedojde. \texttt{OptTS} sleduje jeden vlastní vektor Hessiánu \emph{nahoru} a~zbylých 65 \emph{dolů}.
+Potřebuje proto dobrý start (maximum skenu) a~skutečný Hessián na začátku (\texttt{Calc\_Hess true}).
+\begin{priklad}{ověření TS inverze}
+\begin{itemize}
+ \item Start z~bodu $180°$ skenu, TS leží jen 0,02 \kj\ od něj. Úhel CNN $179,4°$, N=N~1,209~Å.
+ \item Právě jedna imaginární frekvence, $-421$ \icm.
+ \item Pohyb podél ní ohýbá CNN a~vede na jedné straně k~CNNC $180°$ (trans), na druhé k~$0°$ (cis). TS tedy opravdu spojuje oba izomery.
+\end{itemize}
+\end{priklad}
+
+\section{Bariéry}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\tabhead{inverze, \kj} & $\Delta E^\ddagger$ & $\Delta E^\ddagger+\mathrm{ZPE}$ & $\Delta H^\ddagger$ & $\Delta G^\ddagger$\\\midrule
+z cis & 116,0 & 111,0 & 110,8 & 108,4\\
+z trans & 166,9 & 161,4 & 160,8 & 160,8\\\bottomrule
+\end{tabular}
+\end{center}
+ZPE bariéru sníží asi o~5 \kj: kmit, ze kterého se stala reakční koordináta, už v~TS nulovou energii nemá.
+
+\begin{pozor}
+Vždy řekni, \emph{odkud} bariéru měříš. Protokol uvádí hodnoty vůči trans (167). Termální reakce ale běží z~cis (116). Rozdíl je právě $\Delta E$ izomerace, 50,9 \kj.
+\end{pozor}
+
+\section{Eyringova rovnice}
+\begin{vzorec}
+\[ k = \frac{k_{\mathrm B}T}{h}\,\mathrm e^{-\Delta G^\ddagger/RT},\qquad t_{1/2} = \frac{\ln 2}{k},\qquad E_a = \Delta H^\ddagger + RT \]
+\end{vzorec}
+\begin{priklad}{poločas cis ve tmě při 298 K}
+\textbf{Výpočet, inverze:} $\Delta G^\ddagger = 108,4$ \kj\ $\Rightarrow$ $k = 6,2\cdot10^{12}\cdot\mathrm e^{-43,7} = 6,4\cdot10^{-7}$ s$^{-1}$, $t_{1/2}\approx 12,5$ dne.\\[3pt]
+\textbf{Experiment} ($\Delta H^\ddagger = 88,3$ \kj, $\Delta S^\ddagger = -50,2$ J\,mol$^{-1}$K$^{-1}$ [13]): $\Delta G^\ddagger = 103,3$ \kj, $t_{1/2}\approx 1,6$ dne.\\[3pt]
+Řád dnů sedí. Rozdíl 5 \kj\ v~$\Delta G^\ddagger$ znamená faktor 8 v~rychlosti. Pozor ale, shoda v~$\Delta G^\ddagger$ je zčásti náhodná: $\Delta H^\ddagger$ se liší o~22 \kj.
+\end{priklad}
+
+\section{Který mechanismus platí ve tmě?}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}Lccl@{}}
+\toprule
+\tabhead{Bod na cestě} & \tabhead{vůči trans} & \tabhead{vůči cis} & \tabhead{Co to je}\\\midrule
+inverze, TS & 166,9 & 116,0 & ověřený TS\\
+torze $90°$, BS opt. & 139,6 & 88,6 & bod s~fixovaným CNNC\\
+torze $90°$, projekce & 155,5 & 104,6 & opravená energie téhož bodu\\
+torze $90°$, triplet opt. & 124,2 & 73,3 & bod s~fixovaným CNNC\\\bottomrule
+\end{tabularx}\\[3pt]
+{\footnotesize $\Delta E$ v~\kj, bez ZPE.}
+\end{center}
+Podle samotných dat vychází torze níž než inverze, ale o~11--27 \kj\ podle toho, zda se projektuje. To je srovnatelné s~nejistotou metody u~diradikálu, proto protokol mechanismus nerozhoduje.
+
+\textbf{Co říká novější literatura} (dobré mít v~záloze): práce [13--15] podporují \textbf{rotaci přes triplet}. Molekula se natočí, v~místě křížení $S_0/T_1$ přejde mezisystémovým přechodem
+do tripletu a~na druhé straně zpět. Argumentem je záporná aktivační entropie: změna spinu je málo pravděpodobná a~v~Eyringově rovnici se to projeví jako záporné $\Delta S^\ddagger$.
+Vypočtená inverze dává $\Delta S^\ddagger \approx +8$ J\,mol$^{-1}$K$^{-1}$, tedy špatné znaménko. Triplet pod singletem u~$90°$, který v~projektu vyšel, je s~touto cestou v~souladu, ale sám ji nedokazuje:
+nepočítaly se body křížení ani spin-orbitální vazba.
+
+\begin{pozor}
+Číslo 88,6 (BS, elektronová energie) vypadá jako přesná shoda s~experimentálními 88,3 \kj. Neargumentuj tím. Jde o~jinou veličinu ($\Delta E$ bez ZPE), neprojektovanou energii a~neověřený TS.
+\end{pozor}
+
+\begin{shrnuti}
+\begin{itemize}
+ \item TS: nulový gradient, jedna imaginární frekvence, správný směr pohybu.
+ \item Inverze: 167 z~trans, 116 z~cis (\kj).
+ \item Mechanismus termální izomerace z~dat neurčuji; literatura podporuje rotaci přes triplet.
+\end{itemize}
+\end{shrnuti}
+
+% -------------------------------------------------
+\chapter{Levné metody a experiment}
+\begin{klic}
+Semiempirické metody zahodí většinu integrálů a~zbytek nahradí parametry z~experimentu. Jsou řádově rychlejší, ale spolehlivé jen tam, kde se jejich chyby odečtou.
+U~azobenzenu se neodečtou.
+\end{klic}
+
+\section{Co se zanedbává}
+Nejdražší část HF jsou dvouelektronové integrály $(\mu\nu|\lambda\sigma)$, je jich řádově $N^4$. Aproximace \textbf{ZDO} (zero differential overlap) položí
+součin dvou různých atomových funkcí roven nule. Metody se liší tím, jak důsledně:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\tabhead{Úroveň} & \tabhead{Metody} & \tabhead{Co ponechává}\\\midrule
+CNDO & CNDO/2 & jen coulombické integrály $(\mu\mu|\lambda\lambda)$\\
+INDO & ZINDO/1, \textbf{ZINDO/S} & navíc výměnu na \emph{jednom} atomu\\
+NDDO & MNDO, AM1, \textbf{PM3}, \textbf{PM6}, PM7 & navíc členy dipól--dipól mezi atomy\\\bottomrule
+\end{tabularx}
+\end{center}
+Všechny počítají jen valenční elektrony v~minimální bázi. PM3 a~PM6 jsou nafitované na \textbf{slučovací entalpie} (a~geometrie), ZINDO/S na \textbf{spektra}. Každou lze použít jen na to, na co byla parametrizována.
+
+\section{Izomerační energie}
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.5cm,height=6.2cm,ybar,bar width=20pt,ymin=-38,ymax=75,axis lines=left,axis x line=bottom,
+ symbolic x coords={wB97X-D3,B3LYP,PM3,PM6,PM6-D3H4,PM7},xtick=data,xticklabels={\wb,B3LYP,PM3,PM6,PM6-D3H4,PM7},enlarge x limits=0.12,
+ ylabel={$\Delta H(\text{cis}-\text{trans})$ / \kj},nodes near coords,nodes near coords style={font=\scriptsize,/pgf/number format/.cd,fixed,fixed zerofill,use comma,precision=1},clip=false]
+ \addplot[fill=accB!55,draw=accB] coordinates {(wB97X-D3,50.0)(B3LYP,61.9)(PM3,9.2)(PM6,-16.5)(PM6-D3H4,-20.1)(PM7,-22.2)};
+ \draw[accA,very thick,dashed] ({rel axis cs:0,0}|-{axis cs:PM6,47.4}) -- ({rel axis cs:1,0}|-{axis cs:PM6,47.4});
+ \node[accA,font=\small,anchor=south east] at ({rel axis cs:1,0}|-{axis cs:PM6,48}) {experiment $47,4\pm3,2$ (plyn)};
+ \draw[gray] ({rel axis cs:0,0}|-{axis cs:PM6,0}) -- ({rel axis cs:1,0}|-{axis cs:PM6,0});
+\end{axis}
+\end{tikzpicture}
+\caption{Izomerační entalpie podle metody, 298 K, data projektu.}
+\end{figure}
+
+\begin{itemize}
+ \item \textbf{\wb}: odchylka 2,6 \kj, uvnitř experimentální nejistoty.
+ \item \textbf{B3LYP/6-31G*}: o~14 \kj\ víc. Tento výpočet nemá disperzi a~má malou bázi. Samotná D3 v~\wb\ stabilizovala cis o~6 \kj, takže část rozdílu může být tady;
+ přímo se to netestovalo.
+ \item \textbf{PM3}: správné znaménko, ale jen pětina experimentální hodnoty.
+ \item \textbf{PM6}: opačné znaménko.
+\end{itemize}
+\textbf{Proč $\Delta H_f$ stačí odečíst:} PM6 vrací přímo slučovací entalpii při 298 K, protože ZPE a~tepelné členy jsou schované v~parametrech.
+Trans a~cis mají stejné složení, prvky v~referenčním stavu se odečtou.
+
+\section{Jak se ukázalo, že chyba je v PM6}
+Obrácené znaménko nejdřív budí podezření na chybu výpočtu. Projekt postupně vyloučil:
+\begin{enumerate}
+ \item \textbf{Nedokončená optimalizace:} stejné nastavení pro oba izomery, norma gradientu pod 0,001, všechny frekvence kladné.
+ \item \textbf{Špatná geometrie:} PM6 na geometriích \wb\ dává $-16,2$, na vlastních $-16,5$ \kj. Geometrie to není.
+ \item \textbf{Chybějící disperze:} PM6-D3H4 ($-20,1$) i~PM7 ($-22,2$) znaménko neopraví. Disperze naopak cis ještě pomáhá.
+\end{enumerate}
+Chyba je tedy v~samotné energetické funkci PM6. Který parametr ji způsobuje, projekt neurčil.
+
+\begin{shrnuti}
+\begin{itemize}
+ \item Semiempirická metoda = zanedbané integrály + fitované parametry.
+ \item S~experimentem souhlasí \wb; B3LYP nadhodnocuje; PM6 má špatné znaménko kvůli metodě, ne kvůli výpočtu.
+ \item Experiment: $47,4\pm3,2$ (plyn) a~$47,0\pm1,3$ \kj\ (kapalina, DSC).
+\end{itemize}
+\end{shrnuti}
+
+% ================= EXCITOVANÉ STAVY =================
+\colorlet{acc}{accC}
+\chapter{Excitované stavy: CIS a ZINDO/S}
+\begin{klic}
+Excitovaný stav popíšeme jako směs determinantů, ve kterých jeden elektron přeskočil z~obsazeného do prázdného orbitalu. Excitační energie \emph{není}
+rozdíl orbitalových energií: elektron a~díra se přitahují.
+\end{klic}
+
+\section{CIS: konfigurační interakce s jednoduchými excitacemi}
+\begin{vzorec}
+\[ \Psi_{\mathrm{exc}} = \sum_{i\,\in\,\text{obs.}}\ \sum_{a\,\in\,\text{virt.}} c_i^a\,\Phi_i^a,\qquad \text{váha excitace } i\to a:\ |c_i^a|^2 \]
+\end{vzorec}
+Váha 0,96 u~33\,$\to$\,34 tedy říká: stav $S_2$ je z~96 \% jediná excitace HOMO $\to$ LUMO. Pro jednu takovou excitaci platí:
+\begin{vzorec}
+\[ \Delta E_{\text{singlet}} = \varepsilon_a - \varepsilon_i - J_{ia} + 2K_{ia},\qquad \Delta E_{\text{triplet}} = \varepsilon_a - \varepsilon_i - J_{ia} \]
+\end{vzorec}
+$J_{ia}$ je přitažlivost elektronu a~díry, $K_{ia}$ jejich výměna. Singlet leží o~$2K_{ia}$ nad tripletem.
+
+\begin{priklad}{proč je $S_1$ excitace z~orbitalu 29, a~ne z~HOMO}
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+trans, ZINDO/S & $\varepsilon_a-\varepsilon_i$ / eV & $\Delta E$ / eV & rozdíl $\approx J-2K$ / eV\\\midrule
+29\,$\to$\,34 (\npi) & 8,94 & 2,42 & 6,5\\
+33\,$\to$\,34 (\ppi) & 7,24 & 3,66 & 3,6\\\bottomrule
+\end{tabular}
+\end{center}
+Orbital n i~$\pi^*$ sedí hlavně na dusících, elektron a~díra jsou blízko: velké $J$. Zároveň jsou na sebe kolmé, takže jejich překryvová hustota je malá: malé $K$.
+U~\ppi\ je $J$ menší (orbital $\pi$ je rozprostřený do fenylů) a~$K$ velké. Pořadí stavů je proto opačné než pořadí orbitalů.
+(Odhad je přibližný, protože stavy nejsou stoprocentně jedna excitace.)
+\end{priklad}
+
+\section{ZINDO/S}
+INDO s~parametry fitovanými na UV-Vis spektra malých molekul (Ridley a~Zerner, 1973). Dvě věci jsou podstatné:
+\begin{itemize}
+ \item Ponechává jednocentrové výměnné integrály. Bez nich (CNDO) by singlet a~triplet \npi\ splynuly.
+ \item Parametry už účinně obsahují část korelace, proto stačí jednoduché CIS.
+\end{itemize}
+Výpočet trvá pod sekundu na geometrii; 62 bodů obou skenů je tak hotových hned.
+
+\begin{pozor}
+Celkovou energii ZINDO/S nelze použít pro $S_0$. V~projektu vyšlo cis o~157 eV nad trans, což je nesmysl: metoda byla fitovaná na \emph{rozdíly} mezi stavy na jedné geometrii,
+ne na změny energie s~geometrií. Odpuzování jader se s~geometrií mění víc, než kolik elektronová energie vyrovná.
+\end{pozor}
+
+\section{Jak vznikly křivky \texorpdfstring{$S_1$ a $S_2$}{S1 a S2}}
+\begin{vzorec}
+\[ E_{S_n}(\mathbf R) = \underbrace{E_{S_0}(\mathbf R)}_{\text{\wb}} + \underbrace{\Delta E_n(\mathbf R)}_{\text{ZINDO/S + CIS}} \]
+\end{vzorec}
+Každá metoda dělá jen to, co umí. Předpoklad: obě popisují týž základní stav. U~minim je splněný dobře, u~torze $90°$ špatně.
+
+\begin{definice}{vertikální excitace}
+Excitace při nehybných jádrech (Franckův--Condonův princip): elektron přeskočí mnohem rychleji, než se stihnou pohnout jádra. $\Delta E_n$ je proto rozdíl dvou stavů na \emph{téže} geometrii.
+\end{definice}
+
+\begin{center}\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+ & \tabhead{stav} & $\Delta E$ / eV & $\lambda$ / nm & \tabhead{exp. pás (přibližně, roztok)}\\\midrule
+trans & $S_1$ (\npi) & 2,42 & 512 & 450 nm, slabý\\
+ & $S_2$ (\ppi) & 3,66 & 339 & 320 nm, silný\\
+cis & $S_1$ (\npi) & 2,65 & 468 & 440 nm, silnější než u~trans\\
+ & $S_2$ (\ppi) & 3,78 & 328 & 280 nm\\\bottomrule
+\end{tabular}
+\end{center}
+Přepočet: $\lambda/\mathrm{nm} = 1239,8/(\Delta E/\mathrm{eV})$. ZINDO/S dává energie systematicky níž (u~trans o~0,2--0,4 eV, u~$S_2$ cis víc), charakter a~pořadí stavů ale sedí.
+
+\begin{shrnuti}
+\begin{itemize}
+ \item CIS: směs jednoduchých excitací, váha = $|c|^2$.
+ \item $\Delta E \neq$ mezera HOMO--LUMO, protože elektron a~díra na sebe působí.
+ \item ZINDO/S jen na excitační energie, $S_0$ z~DFT.
+\end{itemize}
+\end{shrnuti}
+
+% -------------------------------------------------
+\chapter{Orbitaly a výběrová pravidla}
+\begin{klic}
+Přechod \npi\ je u~trans zakázaný symetrií: oba orbitaly jsou sudé vůči středu inverze a~světlo umí spojit jen sudý s~lichým. Cis střed symetrie nemá, zákaz mizí.
+\end{klic}
+
+\section{Tři důležité orbitaly}
+\begin{figure}[h]\centering
+\includegraphics[width=0.6\textwidth]{../../06-orbitals/orbitals.pdf}
+\caption{Orbitaly ZINDO/S z~projektu: 29 (n), 33 (HOMO, $\pi$), 34 (LUMO, $\pi^*$). Izoplocha $\pm0,03$, barvy = znaménko.}
+\end{figure}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lccL@{}}
+\toprule
+\tabhead{MO (trans)} & \tabhead{podíl na N} & \tabhead{podíl $\pi$} & \tabhead{Jak ho poznám}\\\midrule
+29 = n & 81 \% & 0,00 & v~rovině molekuly, na dusících: volné páry\\
+33 = $\pi$ (HOMO) & 13 \% & 1,00 & kolmo k~rovině, mezi N není uzel, hlavně na fenylech\\
+34 = $\pi^*$ (LUMO) & 58 \% & 1,00 & kolmo k~rovině, uzel mezi N: antivazebný\\\bottomrule
+\end{tabularx}
+\end{center}
+Číslování je od nuly. 68 valenčních elektronů obsadí 34 orbitalů, tedy 0--33. Podíly jsou součty $c^2$; v~ortogonální bázi ZINDO dávají dohromady jedničku.
+
+\textbf{Důsledek pro izomeraci:} obě excitace dávají elektron do $\pi^*$, který je mezi dusíky antivazebný. Vazba N=N zeslábne a~torze se usnadní.
+
+\section{Výběrové pravidlo}
+Intenzitu určuje přechodový dipólový moment a~z~něj síla oscilátoru (v~atomových jednotkách):
+\begin{vzorec}
+\[ \boldsymbol\mu_{0n} = \bra{\Psi_0}\hat{\boldsymbol\mu}\ket{\Psi_n},\qquad f = \tfrac23\,\Delta E\,|\boldsymbol\mu_{0n}|^2 \]
+\end{vzorec}
+Kontrola pro $S_2$ trans: $\tfrac23\cdot0,1346\cdot9,756 = 0,876$, přesně hodnota z~výstupu.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[font=\small,>=Stealth]
+ % n (v rovine)
+ \begin{scope}
+  \node[font=\small\bfseries] at (0,1.75) {n: sudý (g)};
+  \begin{scope}[shift={(-0.55,-0.3)},rotate=125]\draw[fill=accC!35] (0,0) .. controls (0.3,0.55) and (1.1,0.45) .. (1.1,0) .. controls (1.1,-0.45) and (0.3,-0.55) .. (0,0);\end{scope}
+  \begin{scope}[shift={(0.55,0.3)},rotate=-55]\draw[fill=accC!35] (0,0) .. controls (0.3,0.55) and (1.1,0.45) .. (1.1,0) .. controls (1.1,-0.45) and (0.3,-0.55) .. (0,0);\end{scope}
+  \draw[very thick] (-0.55,-0.3)--(0.55,0.3); \fill (0,0) circle (1.6pt);
+  \node[font=\footnotesize] at (-1.0,0.35) {$+$}; \node[font=\footnotesize] at (1.0,-0.35) {$+$};
+  \node[font=\footnotesize] at (0,-1.6) {pohled shora na rovinu};
+ \end{scope}
+ % pi, pi* (bokorys)
+ \foreach \x/\t/\a/\b in {5/{$\pi$: lichý (u)}/35/35,10/{$\pi^*$: sudý (g)}/35/0}{
+  \begin{scope}[shift={(\x,0)}]
+   \node[font=\small\bfseries] at (0,1.75) {\t};
+   \draw[fill=accC!35] (-0.6,0.5) ellipse (0.28 and 0.48); \draw[fill=white] (-0.6,-0.5) ellipse (0.28 and 0.48);
+   \draw[fill=accC!\b] (0.6,0.5) ellipse (0.28 and 0.48);
+   \ifnum\b=0 \draw[fill=accC!35] (0.6,-0.5) ellipse (0.28 and 0.48);\else \draw[fill=white] (0.6,-0.5) ellipse (0.28 and 0.48);\fi
+   \draw[very thick] (-0.6,0)--(0.6,0); \fill (0,0) circle (1.6pt);
+   \node[font=\footnotesize] at (-0.6,0.55) {$+$}; \node[font=\footnotesize] at (-0.6,-0.55) {$-$};
+   \ifnum\b=0 \node[font=\footnotesize] at (0.6,0.55) {$-$}; \node[font=\footnotesize] at (0.6,-0.55) {$+$};
+   \else \node[font=\footnotesize] at (0.6,0.55) {$+$}; \node[font=\footnotesize] at (0.6,-0.55) {$-$};\fi
+   \node[font=\footnotesize] at (0,-1.6) {pohled z~boku};
+  \end{scope}}
+\end{tikzpicture}
+\caption{Parita vůči středu inverze (tečka) u~trans, jen příspěvky dusíků. Pozor: orbital $\pi$ je lichý a~$\pi^*$ sudý.}
+\end{figure}
+
+\begin{dukaz}{zákaz \npi\ u ~trans}
+\textbf{Krok 1.} Trans má grupu $C_{2h}$, tedy střed inverze $\hat\imath$. Každý orbital je sudý (g), nebo lichý (u).\\
+\textbf{Krok 2.} Integrál přes celý prostor je nenulový jen tehdy, když je integrand sudý.\\
+\textbf{Krok 3.} Operátor dipólu $\hat{\boldsymbol\mu}\propto\mathbf r$ je lichý. Musí tedy platit g\,$\leftrightarrow$\,u.\\
+\textbf{Krok 4.} n ($a_g$) $\to\pi^*$ ($b_g$): g$\cdot$u$\cdot$g = u $\Rightarrow$ $f=0$. \quad $\pi$ ($a_u$) $\to\pi^*$ ($b_g$): u$\cdot$u$\cdot$g = g $\Rightarrow$ povoleno. \hfill$\blacksquare$
+\end{dukaz}
+Parity byly pro tento text ověřeny přímo z~koeficientů MO ve výstupu projektu: 29 g, 33 u, 34 g.
+
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\tabhead{trans}} & \multicolumn{2}{c}{\tabhead{cis}}\\
+ & hlavní excitace (váha) & $f$ & hlavní excitace (váha) & $f$\\\midrule
+$S_1$ & 29\,$\to$\,34 (0,85) & 0,000 & 29\,$\to$\,34 (0,69) & 0,011\\
+$S_2$ & 33\,$\to$\,34 (0,96) & 0,876 & 33\,$\to$\,34 (0,83) & 0,177\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+ \item \textbf{Cis, $S_1$:} grupa $C_2$ nemá střed inverze, stavy \npi\ a~\ppi\ se můžou míchat (váha 33\,$\to$\,34 je 0,13). $S_1$ si tak „půjčí“ intenzitu.
+ \item \textbf{Cis, $S_2$:} pětkrát slabší než u~trans. Vytočené fenyly zkrátí konjugaci a~přechodový dipól je menší.
+ \item \textbf{Skutečné trans} přesto na 450 nm slabě absorbuje: kmity na okamžik poruší symetrii (\emph{vibronická vazba}). Výpočet na nehybné geometrii ji nevidí.
+\end{itemize}
+
+\begin{shrnuti}
+\begin{itemize}
+ \item n leží v~rovině, $\pi$ a~$\pi^*$ kolmo k~ní.
+ \item Trans: \npi\ g$\,\to$ g zakázaný, \ppi\ u$\,\to$ g povolený.
+ \item Cis: bez středu symetrie, \npi\ slabě povolený.
+\end{itemize}
+\end{shrnuti}
+
+% -------------------------------------------------
+\chapter{Co udělá světlo: fotoizomerace}
+\begin{klic}
+Po absorpci molekula na ploše $S_1$ rotuje kolem N=N tam, kde se $S_1$ a~$S_0$ skoro dotýkají. Tam spadne do základního stavu a~pokračuje buď do cis, nebo zpět do trans.
+\end{klic}
+
+\section{Křivky z projektu}
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[name=l,width=8cm,height=6.6cm,xmin=0,xmax=180,x dir=reverse,ymin=0,ymax=6.9,axis lines=left,xtick={0,45,90,135,180},
+ xlabel={CNNC / °},ylabel={energie / eV},title={\small\sffamily torze},legend style={at={(0.5,1.0)},anchor=north,legend columns=3}]
+ \addplot[ink,very thick] table[x index=0,y index=1]{../../05-zindo/torsion_zindo.dat}; \addlegendentry{$S_0$}
+ \addplot[accC,very thick] table[x index=0,y index=2]{../../05-zindo/torsion_zindo.dat}; \addlegendentry{$S_1$}
+ \addplot[accB,very thick] table[x index=0,y index=3]{../../05-zindo/torsion_zindo.dat}; \addlegendentry{$S_2$}
+\end{axis}
+\begin{axis}[at={(l.right of south east)},xshift=0.9cm,anchor=left of south west,width=8cm,height=6.6cm,xmin=115,xmax=235,ymin=0,ymax=6.9,axis lines=left,
+ xtick={120,140,160,180,200,220},xticklabels={120,140,160,180,160,140},xlabel={CNN / ° (trans $\to$ cis)},title={\small\sffamily inverze}]
+ \addplot[ink,very thick] table[x index=0,y index=1]{../../05-zindo/inversion_zindo.dat};
+ \addplot[accC,very thick] table[x index=0,y index=2]{../../05-zindo/inversion_zindo.dat};
+ \addplot[accB,very thick] table[x index=0,y index=3]{../../05-zindo/inversion_zindo.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{$S_0$ z~\wb, $S_n=S_0+\Delta E_n$(ZINDO/S), data projektu. Při torzi mezera $S_1$--$S_0$ klesne na 0,08 eV, při inverzi zůstává nejméně 0,86 eV.}
+\end{figure}
+Proč se stavy při torzi sbližují: degenerují orbitaly $\pi$ a~$\pi^*$ (kap.~6), takže přeskok elektronu mezi nimi téměř nic nestojí. Při inverzi vazba $\pi$ zůstává a~s~ní i~mezera.
+
+\begin{pozor}
+Křivky čti kvalitativně kolem $90°$. $S_0$ je tam z~nestabilního řešení RKS, o~71 \kj\ (0,74 eV) nad BS na téže geometrii, a~o~tolik je nahoře i~$S_1$. Skoky $S_2$ u~$90°$ a~u~inverze mezi $140°$
+a~$145°$ jsou přechody mezi větvemi skenu, ne vlastnosti stavů.
+\end{pozor}
+
+\section{Kuželový průsečík}
+\begin{figure}[h]\centering
+\begin{tikzpicture}[>=Stealth]
+\begin{axis}[width=12cm,height=6.4cm,xmin=-3.3,xmax=3.3,ymin=-1.9,ymax=5.1,axis lines=left,xtick=\empty,ytick=\empty,
+ xlabel={torze CNNC},ylabel={energie},clip=false]
+ \addplot[ink,very thick,domain=-3:0,samples=60]{0.72*(1-cos(deg(3.14159*(x+3)/3)))};
+ \addplot[ink,very thick,domain=0:3,samples=60]{0.4+0.52*(1+cos(deg(3.14159*x/3)))};
+ \addplot[accC,very thick,domain=-3:0,samples=60]{1.5+0.15*x*x};
+ \addplot[accC,very thick,domain=0:3,samples=60]{1.5+0.17*x*x};
+ \addplot[accB,very thick,domain=-3:-1.2,samples=40]{4.1+0.12*(x+3)^2};
+ \draw[->,very thick,accB] (axis cs:-3,0.05)--(axis cs:-3,4.05);
+ \draw[->,very thick,accC] (axis cs:-2.8,0.05)--(axis cs:-2.8,2.62);
+ \draw[->,thick,accB,decorate,decoration={snake,amplitude=1.5pt,segment length=6pt,post length=2mm}] (axis cs:-2.55,4.05)--(axis cs:-2.4,2.5);
+ \draw[->,thick,accC] (axis cs:-2.1,2.4) to[bend right=8] (axis cs:-0.35,1.72);
+ \draw[->,thick,ink] (axis cs:0.15,1.2) to[bend left=5] (axis cs:1.8,0.35);
+ \draw[->,thick,ink] (axis cs:-0.2,1.12) to[bend right=5] (axis cs:-1.7,0.25);
+ \node[font=\small,ink] at (axis cs:-3,-0.35) {trans}; \node[font=\small,ink] at (axis cs:3,0.05) {cis};
+ \node[font=\small,ink] at (axis cs:3.3,0.55) {$S_0$}; \node[font=\small,accC] at (axis cs:3.25,3.05) {$S_1$}; \node[font=\small,accB] at (axis cs:-1.0,4.5) {$S_2$};
+ \node[font=\small,align=center] at (axis cs:0,2.35) {kuželový\\průsečík};
+ \node[font=\scriptsize,accB,fill=white,inner sep=1pt] at (axis cs:-3.0,3.55) {\ppi}; \node[font=\scriptsize,accC,fill=white,inner sep=1pt] at (axis cs:-2.62,1.3) {\npi};
+\end{axis}
+\end{tikzpicture}
+\caption{Schéma fotoizomerace. Po excitaci do $S_2$ následuje rychlý přechod do $S_1$, rotace a~návrat do $S_0$ přes průsečík; větví se do cis i~trans.}
+\end{figure}
+
+\begin{definice}{kuželový průsečík}
+Geometrie, na kterých mají dva stavy téže multiplicity stejnou energii. Musí platit dvě podmínky, $H_{11}=H_{22}$ a~$H_{12}=0$; průsečík má proto o~dva rozměry méně než celá plocha.
+Přechod mezi stavy je tam extrémně rychlý (femto- až pikosekundy) a~nevyzáří se foton.
+\end{definice}
+
+\begin{pozor}
+Projekt \textbf{nenašel kuželový průsečík}, jen sblížení stavů. CIS ho správně popsat nemůže: podle \textbf{Brillouinova teorému} je
+$\bra{\Phi_0}\hat H\ket{\Phi_i^a}=0$, takže podmínka $H_{12}=0$ je splněná vždy a~automaticky. Průsečík podél torze (a~ne podél inverze) nacházejí ab initio výpočty v~literatuře [12]; data projektu jsou s~nimi v~souladu.
+\end{pozor}
+
+Spektroskopie s~vysokým rozlišením [16] popisuje pohyb v~$S_1$ jako torzi, které \emph{pomáhá} otevření úhlu CNN. Čistá torze a~čistá inverze jsou modelové krajnosti.
+
+\section{Kvantový výtěžek a fotostacionární stav}
+Kvantový výtěžek $\Phi$ = počet přeměněných molekul na absorbovaný foton. U~azobenzenu je při excitaci \npi\ vyšší než při \ppi, přestože \ppi\ má víc energie.
+To porušuje Kashovo--Vavilovovo pravidlo: molekula excitovaná do $S_2$ opouští $S_1$ dřív, při menším natočení, a~častěji spadne zpět do trans [17].
+
+\begin{dukaz}{složení po dlouhém ozařování}
+\textbf{Krok 1.} Při slabé absorpci (zředěný roztok) je rychlost každého směru úměrná $\varepsilon\,\Phi\,c$.\\
+\textbf{Krok 2.} V~ustáleném stavu (termální návrat zanedbáme): $\varepsilon_t\Phi_{t\to c}[t] = \varepsilon_c\Phi_{c\to t}[c]$.
+\[ \boxed{\frac{[c]}{[t]} = \frac{\varepsilon_t(\lambda)\,\Phi_{t\to c}(\lambda)}{\varepsilon_c(\lambda)\,\Phi_{c\to t}(\lambda)}} \]
+\textbf{Důsledek.} Kolem 320--365 nm absorbuje hlavně trans (\ppi) $\Rightarrow$ vzniká převážně cis. Kolem 440 nm absorbuje cis víc než trans (\npi\ je u~trans zakázaný) $\Rightarrow$ převažuje trans. \hfill$\blacksquare$
+\end{dukaz}
+Tady se potkávají obě poloviny projektu: \textbf{výběrové pravidlo z~kap.~10 je důvod, proč se dá azobenzen přepínat dvěma barvami.}
+
+\section{Aplikace}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+\tabhead{Oblast} & \tabhead{Co se využívá} & \tabhead{Příklad}\\\midrule
+fotofarmakologie & změna tvaru, tedy vazby na cíl & léčivo aktivní jen v~osvětleném místě\\
+materiály & změna délky a~uspořádání & přepínatelná adheziva, polymery pohybované světlem\\
+ukládání energie (MOST) & rozdíl $\Delta H$ mezi cis a~trans & cis uloží asi 50 \kj, uvolní je jako teplo\\
+fotonika, záznam & změna absorpce a~orientace & zápis informace, optické prvky\\
+senzory, tranzistory & změna dipólu a~vodivosti & světlem řízené součástky\\\bottomrule
+\end{tabularx}
+\end{center}
+Pro praxi se ladí hlavně dvě vlastnosti: \textbf{poločas cis} (výška bariéry) a~\textbf{barva} (posun do viditelné oblasti, UV špatně proniká tkání). Obě projekt počítá pro nesubstituovanou molekulu.
+
+\begin{shrnuti}
+\begin{itemize}
+ \item Torze sbližuje $S_1$ a~$S_0$, inverze ne: pravděpodobná cesta fotoizomerace je torze.
+ \item Projekt ukazuje sblížení, ne kuželový průsečík ani dynamiku.
+ \item UV: trans $\to$ cis. Modré světlo nebo teplo: cis $\to$ trans.
+\end{itemize}
+\end{shrnuti}

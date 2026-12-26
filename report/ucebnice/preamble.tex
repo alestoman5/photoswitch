@@ -1,0 +1,86 @@
+% ============================================================
+% textbook-builder preamble (XeLaTeX). Optionally define BEFORE \input{preamble}:
+%   \newcommand{\booklang}{czech}     % polyglossia language (czech, english, slovak, german, ...)
+%   \newcommand{\runninghead}{...}    % short text in the right page header
+% Fonts are loaded by FILE NAME (fontconfig names like "TeX Gyre Pagella" fail here).
+% Box environment names are Czech (klic, definice, priklad, dukaz, pozor, shrnuti, vzorec);
+% their visible titles are set by the \lbl... macros below, so translate those for other languages.
+% ============================================================
+% box titles (translate for non-Czech books)
+\providecommand{\lblKey}{Klíčová myšlenka}\providecommand{\lblDef}{Definice}\providecommand{\lblEx}{Příklad}
+\providecommand{\lblProof}{Důkaz}\providecommand{\lblWarn}{Pozor}\providecommand{\lblSum}{Co si z kapitoly odnést}
+\providecommand{\lblChapter}{KAPITOLA}
+\documentclass[11pt,a4paper,oneside]{book}
+\usepackage[no-math]{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpazo}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\providecommand{\booklang}{czech}\providecommand{\runninghead}{}
+\usepackage{polyglossia}\setmainlanguage{\booklang}
+\usepackage[a4paper,top=23mm,bottom=21mm,inner=24mm,outer=24mm,headheight=14pt]{geometry}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathmorphing,3d,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,tabularx,array,enumitem,titlesec,fancyhdr,microtype}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3em \tolerance=2000 \hbadness=10000
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\renewcommand{\arraystretch}{1.3}
+
+% colours: accA/accB/accC = one accent per part; switch with \colorlet{acc}{accB} before a chapter
+\definecolor{ink}{HTML}{1F2A44}
+\definecolor{accA}{HTML}{0F6E8C}   % spektrometrie
+\definecolor{accB}{HTML}{B5532D}   % fourier
+\definecolor{accC}{HTML}{5B3E96}   % EM
+\definecolor{keyc}{HTML}{0F6E8C}
+\definecolor{defc}{HTML}{2E7D4F}
+\definecolor{exc}{HTML}{B5532D}
+\definecolor{warnc}{HTML}{C0392B}
+\definecolor{proofc}{HTML}{5B3E96}
+\colorlet{acc}{accA}
+
+% nadpisy
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{ink}}
+ {\color{acc}\fontsize{15}{18}\selectfont \lblChapter\ \thechapter}{4pt}
+ {\raggedright\fontsize{26}{30}\selectfont}[{\color{acc}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{acc}\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{acc}}{}{0em}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
+
+% záhlaví
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{gray}\nouppercase{\leftmark}}
+\fancyhead[R]{\sffamily\small\color{gray}\runninghead}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+
+% boxy
+\newtcolorbox{klic}[1][\lblKey]{enhanced,breakable,colback=keyc!6,colframe=keyc,boxrule=0pt,leftrule=3.5pt,arc=2pt,
+ fonttitle=\sffamily\bfseries\small,coltitle=keyc,colbacktitle=keyc!6,title={#1},attach title to upper={\ \ },before skip=8pt,after skip=8pt}
+\newtcolorbox{definice}[1]{enhanced,breakable,colback=defc!5,colframe=defc,boxrule=0.6pt,arc=2pt,
+ fonttitle=\sffamily\bfseries\small,colbacktitle=defc,title={\lblDef: #1},before skip=8pt,after skip=8pt}
+\newtcolorbox{priklad}[1]{enhanced,breakable,colback=exc!4,colframe=exc,boxrule=0.6pt,arc=2pt,
+ fonttitle=\sffamily\bfseries\small,colbacktitle=exc,title={\lblEx: #1},before skip=8pt,after skip=8pt}
+\newtcolorbox{dukaz}[1]{enhanced,breakable,colback=proofc!4,colframe=proofc,boxrule=0.6pt,arc=2pt,
+ fonttitle=\sffamily\bfseries\small,colbacktitle=proofc,title={\lblProof: #1},before skip=8pt,after skip=8pt}
+\newtcolorbox{pozor}{enhanced,breakable,colback=warnc!5,colframe=warnc,boxrule=0pt,leftrule=3.5pt,arc=2pt,
+ fonttitle=\sffamily\bfseries\small,coltitle=warnc,title={\lblWarn},attach title to upper={\ \ },before skip=8pt,after skip=8pt}
+\newtcolorbox{shrnuti}{enhanced,breakable,colback=ink!4,colframe=ink,boxrule=0.8pt,arc=2pt,
+ fonttitle=\sffamily\bfseries,colbacktitle=ink,title={\lblSum},before skip=10pt,after skip=6pt}
+% vzorec: put display math \[ ... \] inside, never $\displaystyle ...$ (inline math gets stretched by justification)
+\newtcolorbox{vzorec}{enhanced,colback=white,colframe=acc!60,boxrule=0.8pt,arc=2pt,left=6pt,right=6pt,top=-4pt,bottom=2pt,before skip=6pt,after skip=6pt}
+
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\setlist[itemize]{label={\color{acc}\small$\blacktriangleright$}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\tabhead}[1]{\sffamily\bfseries\small #1}
+\newcommand{\vln}{\tilde{\nu}}

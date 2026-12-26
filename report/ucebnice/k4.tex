@@ -1,0 +1,91 @@
+% ================= OBHAJOBA =================
+\colorlet{acc}{ink}
+\chapter{Obhajoba}
+\section{Slabá místa: řekni je dřív než komise}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.7cm}L@{}}
+\toprule
+\tabhead{Omezení} & \tabhead{Jak ho komentovat}\\\midrule
+$S_0$ v~grafu ZINDO je u~torze $90°$ z~RKS & Kolem $90°$ jen kvalitativně. RKS leží 71 \kj\ nad BS.\\
+$S_0$ a~$\Delta E_n$ ze dvou metod & Každá použita na to, co umí; u~minim v~pořádku. Alternativa: TD-DFT stejným funkcionálem.\\
+BS bod u~$90°$ není ověřený TS & CNNC je fixovaný, frekvence se nepočítaly. Proto z~něj neurčuji mechanismus.\\
+Stabilita RKS u~TS inverze se netestovala & Vazba $\pi$ tam zůstává a~mezera $S_1$--$S_0$ je asi 0,9 eV, nestabilitu tedy nečekám, ale test chybí.\\
+Bariéra inverze je nad experimentem & $\Delta H^\ddagger$ 110,8 proti 88,3 \kj. Možný důvod: ve tmě běží jiný mechanismus (rotace přes triplet).\\
+Příčina chyby PM6 & Vyloučena optimalizace, geometrie a~disperze. Konkrétní parametr neurčen.\\
+Plynná fáze & Zanedbán polární stabilizační efekt rozpouštědla na cis (3,2 D). Experimentální $\Delta H$ se ale mezi fázemi skoro neliší.\\
+Nízké frekvence & $\Delta G$ má nejistotu jednotek \kj\ (quasi-RRHO 52,4, harmonicky 54,1).\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Pravděpodobné otázky}
+\subsection{Metody}
+\begin{enumerate}[leftmargin=1.8em,itemsep=5pt]
+ \item \textbf{Proč \wb\ a~ne B3LYP?}\\ Má dalekodosahovou HF výměnu (menší self-interakční chyba, lepší bariéry) a~disperzi. V~GMTKN55 patří k~nejlepším hybridům. A~s~experimentem souhlasí na 2,6 \kj, B3LYP/6-31G* na 14.
+ \item \textbf{Co znamená def2-TZVP?}\\ Triple-$\zeta$ valenční báze s~polarizačními funkcemi: tři funkce na valenční orbital plus d, f (na H p).
+ \item \textbf{Co je SCF a~proč může mít víc řešení?}\\ Iterační hledání orbitalů, které jsou vlastními funkcemi operátoru, jenž na nich závisí. Rovnice jsou nelineární, řešení proto není jediné.
+ \item \textbf{K~čemu jemnější mřížka?}\\ $E_{\mathrm{xc}}$ se integruje numericky. U~velmi měkkých kmitů fenylů šum mřížky vyrobil falešnou imaginární frekvenci.
+\end{enumerate}
+\subsection{Základní stav}
+\begin{enumerate}[resume*]
+ \item \textbf{Jak víš, že máš minimum?}\\ Všech 66 frekvencí je reálných, nejnižší 12 (trans) a~41 \icm\ (cis).
+ \item \textbf{Proč je trans stabilnější?}\\ Je planární a~plně konjugovaný. V~cis se fenyly stericky odpuzují, vytočí se a~konjugace se oslabí; disperze mezi nimi to vyrovná jen zčásti (6 \kj).
+ \item \textbf{Proč srovnáváš s~experimentem $\Delta H$?}\\ Kalorimetrie měří teplo za konstantního tlaku, tedy entalpii při 298 K.
+ \item \textbf{Proč má profil torze skok a~hrot?}\\ Skok: sken se držel vyššího řešení SCF a~pak přeskočil. Hrot: křížení dvou větví uzavřené slupky, kterou $90°$ stejně nelze správně popsat. BS křivka je hladká.
+ \item \textbf{Co je broken symmetry a~proč ji potřebuješ?}\\ Determinant s~elektronem $\alpha$ na jednom a~$\beta$ na druhém centru. Popíše diradikál, který RKS popsat nemůže. Cenou je příměs tripletu, $\Ssq\approx1$.
+ \item \textbf{Co dělá Yamaguchiho projekce?}\\ Z~energií BS a~tripletu a~z~jejich $\Ssq$ odečte tripletovou příměs. Zvedla 139,6 na 155,5 \kj, protože triplet leží níž.
+ \item \textbf{Proč $\Ssq=1,07$ a~ne přesně 1?}\\ I~triplet má 2,07 místo 2: malá spinová polarizace ostatních elektronů přimíchá vyšší multiplicity. Navíc $\Ssq$ se v~DFT počítá z~Kohnových--Shamových orbitalů, je tedy jen přibližné.
+ \item \textbf{Jak jsi ověřil tranzitní stav inverze?}\\ Jedna imaginární frekvence ($-421$ \icm) a~pohyb podél ní vede k~trans i~cis. Formální důkaz by dalo IRC.
+ \item \textbf{Torze, nebo inverze?}\\ Fotochemicky podle dat torze. Termálně z~dat nerozhoduji; novější literatura podporuje rotaci přes triplet.
+ \item \textbf{Proč PM6 vychází obráceně?}\\ Je to chyba její energetické funkce: na geometriích DFT dá totéž ($-16,2$) a~korekce na disperzi nepomohou. Konkrétní příčinu neznám.
+\end{enumerate}
+\subsection{Excitované stavy}
+\begin{enumerate}[resume*]
+ \item \textbf{Proč nepoužít ZINDO/S i~na $S_0$?}\\ Je parametrizované na excitační energie. Celková energie nedává smysl: cis by leželo 157 eV nad trans.
+ \item \textbf{Proč $S_1$ není HOMO $\to$ LUMO?}\\ Volný pár (MO 29) leží níž než HOMO, ale přitažlivost elektron--díra je u~\npi\ větší a~výměna menší. Výsledná energie je proto nižší.
+ \item \textbf{Proč je \npi\ u~trans zakázaný?}\\ Střed symetrie: n i~$\pi^*$ jsou g, dipól spojuje jen g s~u. Cis střed symetrie nemá.
+ \item \textbf{Znamená mezera 0,08 eV kuželový průsečík?}\\ Ne. Znamená sblížení stavů. CIS s~jedním referenčním determinantem průsečík $S_0/S_1$ popsat neumí; chtělo by to CASSCF nebo spin-flip TD-DFT.
+ \item \textbf{Co bys zlepšil?}\\ BS optimalizaci celé torze s~ověřením TS, triplet podél torze a~křížení se $S_0$, TD-DFT nebo vícereferenční metodu pro excitace, rozpouštědlo.
+ \item \textbf{Jak jsi použil AI?}\\ Podle README: skripty, poznámky a~koncepty protokolu vznikly s~pomocí Claude Code; výpočty spouštěl a~výsledky kontroloval autor.
+\end{enumerate}
+
+\section{Tahák}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}L@{}}
+\toprule
+\tabhead{Téma} & \tabhead{Vztah nebo číslo}\\\midrule
+Jednotky & $1\,E_{\mathrm h} = 2625,5$ \kj\ $= 27,211$ eV; $1$ eV $= 96,485$ \kj; $\lambda = 1239,8/\Delta E$\\
+Metoda & \wb/def2-TZVP, DefGrid3, 494 funkcí, ORCA 6.1.1\\
+Geometrie trans & CNNC $180,0°$; CNN $115,1°$; N=N 1,235 Å; $\mu=0$\\
+Geometrie cis & CNNC $5,8°$; CNN $122,6°$; N=N 1,231 Å; $\mu=3,2$ D\\
+Stabilita (cis $-$ trans) & $\Delta E$ 50,9; $\Delta H$ 50,0; $\Delta G$ 52,4; exp. $\Delta H$ $47,4\pm3,2$ \kj\\
+Ostatní metody & B3LYP $61,9$; PM3 $9,2$; PM6 $-16,5$ \kj\\
+Minimum / TS & 0 / 1 imaginární frekvence; $\tilde\nu=\sqrt k/2\pi c$\\
+Inverze, TS & 166,9 z~trans; 116,0 z~cis; $-421$ \icm; CNN $179,4°$\\
+Torze $90°$ (vůči trans) & RKS 222,6; BS 151,5; BS opt. 139,6; projekce 155,5; triplet 124,2 \kj\\
+Spin & $\Ssq=S(S+1)$: singlet 0, triplet 2, BS diradikál $\approx1$\\
+Yamaguchi & $E_{\mathrm S} = E_{\mathrm{BS}} + \frac{\Ssq_{\mathrm{BS}}}{\Ssq_{\mathrm T}-\Ssq_{\mathrm{BS}}}(E_{\mathrm{BS}}-E_{\mathrm T})$\\
+Eyring & $k=\frac{k_{\mathrm B}T}{h}\mathrm e^{-\Delta G^\ddagger/RT}$\\
+CIS (jedna excitace) & $\Delta E = \varepsilon_a-\varepsilon_i-J_{ia}+2K_{ia}$\\
+Síla oscilátoru & $f=\frac23\Delta E\,|\mu|^2$ (a.\,u.)\\
+$S_1$, $S_2$ trans & 2,42 eV, $f=0$ (\npi); 3,66 eV, $f=0,88$ (\ppi)\\
+$S_1$, $S_2$ cis & 2,65 eV, $f=0,01$ (\npi); 3,78 eV, $f=0,18$ (\ppi)\\
+Výběrové pravidlo & povoleno g\,$\leftrightarrow$\,u; n je g, $\pi$ je u, $\pi^*$ je g\\
+Mezera $S_1$--$S_0$ & torze min. 0,08 eV; inverze min. 0,86 eV\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Zdroje}
+{\footnotesize\color{black!70}
+\textbf{Podklady:} protokol \texttt{report/protokol.tex}, poznámky \texttt{NOTES.html} a~výstupy ORCA a~MOPAC v~repozitáři projektu. Teorie kap.~2--4 a~9--10 je standardní učebnicová látka.
+Polohy experimentálních pásů v~kap.~9 jsou zaokrouhlené obecně uváděné hodnoty, viz přehled [18].
+
+\textbf{Citace číslované jako v~protokolu:} [11] Goerigk et al., \emph{Phys. Chem. Chem. Phys.} 2017, 19, 32184. [12] Crecca, Roitberg, \emph{J. Phys. Chem. A} 2006, 110, 8188.
+Experimentální $\Delta H$: [9] Zhu, Yu, \emph{J. Therm. Anal. Calorim.} 2018, 132, 463; [10] Cammenga et al., \emph{Ind. Eng. Chem. Res.} 2009, 48, 10120.
+
+\textbf{Doplněno pro tento text (čteny abstrakty, ne celé články):}
+[13] Serez et al., \emph{Chem. Sci.} 2026, DOI 10.1039/d6sc01578f.
+[14] Axelrod et al., \emph{ACS Cent. Sci.} 2023, 9, 166, DOI 10.1021/acscentsci.2c00897.
+[15] van der Wal et al., \emph{Angew. Chem. Int. Ed.} 2026, 65, DOI 10.1002/anie.202523613.
+[16] Tan et al., \emph{Nat. Commun.} 2015 (Fast photodynamics of azobenzene probed by scanning excited-state potential energy surfaces using slow spectroscopy).
+[17] Merritt, Jacquemin, Vacher, \emph{Phys. Chem. Chem. Phys.} 2021, 23, 19155, DOI 10.1039/d1cp01873f.
+[18] Bandara, Burdette, \emph{Chem. Soc. Rev.} 2012, 41, 1809, DOI 10.1039/c1cs15179g.\par}

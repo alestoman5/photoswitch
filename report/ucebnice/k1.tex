@@ -1,0 +1,250 @@
+% ================= PROJEKT + METODY =================
+\colorlet{acc}{ink}
+\chapter{Projekt v kostce}
+\begin{klic}
+Azobenzen je molekulární vypínač: světlo ho přepíná mezi stabilním trans a~méně stabilním cis. Projekt počítá,
+\emph{o~kolik} se izomery liší, \emph{kudy} se mezi nimi jde a~\emph{co udělá světlo}.
+\end{klic}
+
+\section{Molekula}
+\begin{figure}[h]\centering
+\begin{tikzpicture}[line width=1pt,>=Stealth,font=\small]
+ \begin{scope}
+  \coordinate (N1) at (-0.5,-0.33); \coordinate (N2) at (0.5,0.33);
+  \draw[accA,very thick] (N1)--(N2); \draw[accA,very thick] ($(N1)+(-0.08,0.13)$)--($(N2)+(-0.08,0.13)$);
+  \draw (N1)--(-1.35,0.27); \draw (N2)--(1.35,-0.27);
+  \draw (-2.05,0.64) +(-27:0.8) \foreach \a in {33,93,...,333}{ -- +(\a:0.8)} -- cycle;
+  \draw (2.05,-0.64) +(-27:0.8) \foreach \a in {33,93,...,333}{ -- +(\a:0.8)} -- cycle;
+  \draw[thin] (-2.05,0.64) circle (0.45); \draw[thin] (2.05,-0.64) circle (0.45);
+  \node[below,accA] at (N1) {N}; \node[above,accA] at (N2) {N};
+  \node[align=center] at (0,-2.0) {\textbf{trans} ($C_{2h}$, planární)\\$\mu = 0$, C4--C4$'$ 9,0 Å};
+ \end{scope}
+ \draw[->,accC,very thick] (3.6,0.25)--node[above]{$h\nu$} (5.9,0.25);
+ \draw[->,accB,very thick] (5.9,-0.2)--node[below]{$h\nu'$, teplo} (3.6,-0.2);
+ \begin{scope}[shift={(8.4,0.2)}]
+  \draw[accA,very thick] (-0.55,0.6)--(0.55,0.6); \draw[accA,very thick] (-0.45,0.46)--(0.45,0.46);
+  \draw (-0.55,0.6)--(-1.0,-0.18); \draw (0.55,0.6)--(1.0,-0.18);
+  \draw (-1.4,-0.87) +(0:0.8) \foreach \a in {60,120,...,300}{ -- +(\a:0.8)} -- cycle;
+  \draw (1.4,-0.87) +(0:0.8) \foreach \a in {60,120,...,300}{ -- +(\a:0.8)} -- cycle;
+  \draw[thin] (-1.4,-0.87) circle (0.45); \draw[thin] (1.4,-0.87) circle (0.45);
+  \node[above,accA] at (-0.55,0.6) {N}; \node[above,accA] at (0.55,0.6) {N};
+  \node[align=center] at (0,-2.2) {\textbf{cis} ($C_2$, fenyly vytočené)\\$\mu = 3,2$ D, C4--C4$'$ 6,2 Å};
+ \end{scope}
+\end{tikzpicture}
+\caption{Oba izomery (schéma). Dipólové momenty a~vzdálenosti para uhlíků jsou z~výpočtu \wb/def2-TZVP.}
+\end{figure}
+
+Přepnutí mění \textbf{délku}, \textbf{tvar} i~\textbf{polaritu} molekuly. Na těchto třech změnách stojí všechny aplikace.
+Fenyly v~cis se nevejdou do jedné roviny, proto se vytočí a~přeruší konjugaci; to je hlavní důvod, proč je cis výš v~energii.
+
+\section{Co se udělalo a proč}
+\begin{figure}[h]\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=3mm,
+ st/.style={draw=accA,fill=accA!10,rounded corners,align=center,minimum height=1.05cm,text width=1.72cm}]
+ \node[st] (a) {01 optima\-lizace\\izomerů};
+ \node[st,right=of a] (b) {02 frek\-vence};
+ \node[st,draw=accB,fill=accB!10,right=of b] (c) {03 relaxo\-vané skeny};
+ \node[st,draw=accB,fill=accB!10,right=of c] (d) {07 BS, TS\\inverze};
+ \node[st,draw=accB,fill=accB!10,right=of d] (e) {04 B3LYP,\\PM6, PM3};
+ \node[st,draw=accC,fill=accC!10,right=of e] (f) {05\\ZINDO/S};
+ \node[st,draw=accC,fill=accC!10,right=of f] (g) {06 orbitaly};
+ \foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g} \draw[-{Stealth},thick] (\x) -- (\y);
+\end{tikzpicture}
+\caption{Kroky projektu. Čísla odpovídají adresářům v~repozitáři.}
+\end{figure}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+\tabhead{Otázka} & \tabhead{Nástroj} & \tabhead{Odpověď}\\\midrule
+Jak izomery vypadají? & optimalizace \wb/def2-TZVP & trans planární, cis CNNC $5,8°$\\
+Jsou to minima? & frekvence & ano, žádná imaginární\\
+Který je stabilnější? & termochemie & trans o~$\Delta H = 50,0$ \kj\ (exp. $47$)\\
+Kudy vede přeměna? & relaxované skeny & torze CNNC, nebo inverze CNN\\
+Jak vysoká je bariéra? & TS, broken symmetry & inverze 167, torze 140--156 \kj\ nad trans\\
+Stačí levná metoda? & B3LYP, PM6, PM3 & B3LYP $+62$, PM3 $+9$, PM6 $-16,5$ \kj\\
+Co udělá světlo? & ZINDO/S + CIS & $S_1$ je \npi, $S_2$ je \ppi; $S_1$ a~$S_0$ se sbližují při torzi\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Slovníček zkratek}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lLl@{}}
+\toprule
+\tabhead{Zkratka} & \tabhead{Význam} & \tabhead{Kap.}\\\midrule
+CNNC, CNN & dihedrální úhel kolem N=N; vazebný úhel na dusíku & 5\\
+SCF & iterační řešení, orbitaly musí být v~souladu s~polem, které samy vytvářejí & 2\\
+RKS / UKS & DFT se stejnými / různými prostorovými orbitaly pro spin $\alpha$ a~$\beta$ & 2\\
+ZPE & energie nulových kmitů & 4\\
+TS & tranzitní stav, sedlo na ploše potenciální energie & 7\\
+BS & broken symmetry, řešení UKS s~narušenou symetrií pro popis diradikálu & 6\\
+$\Ssq$ & střední hodnota kvadrátu spinu; singlet 0, triplet 2 & 6\\
+$S_0$, $S_1$, $S_2$, $T_1$ & základní, první a~druhý excitovaný singlet; nejnižší triplet & 6, 9\\
+CIS & konfigurační interakce s~jednoduchými excitacemi & 9\\
+ZINDO/S & semiempirická metoda parametrizovaná na spektra & 9\\
+$f$ & síla oscilátoru, míra intenzity absorpčního pásu & 10\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{shrnuti}
+\begin{itemize}
+ \item Jedna věta na úvod obhajoby: \emph{„Spočítal jsem stabilitu izomerů azobenzenu, dvě cesty mezi nimi a~excitované stavy
+ podél těchto cest, a~ověřil jsem, kde použité metody selhávají.“}
+ \item Hlavní metodické rozhodnutí: jedna solidní metoda (\wb/def2-TZVP) pro základní stav, ZINDO/S jen pro excitační energie.
+ \item Hlavní metodické zjištění: u~torze $90°$ nelze použít uzavřenou slupku.
+\end{itemize}
+\end{shrnuti}
+
+% -------------------------------------------------
+\colorlet{acc}{accA}
+\chapter{Odkud se bere energie molekuly}
+\begin{klic}
+Jádra jsou těžká a~pomalá, elektrony lehké a~rychlé. Pro každé pevné uspořádání jader proto vyřešíme jen elektrony
+a~dostaneme jedno číslo $E(\mathbf R)$. Všechny takové hodnoty dohromady tvoří plochu potenciální energie.
+\end{klic}
+
+\section{Bornova--Oppenheimerova aproximace}
+\begin{vzorec}
+\[ \hat H_{\mathrm{el}}\,\Psi(\mathbf r;\mathbf R) = E(\mathbf R)\,\Psi(\mathbf r;\mathbf R) \]
+\end{vzorec}
+Bez této aproximace by pojmy „geometrie molekuly“, „bariéra“ nebo „tranzitní stav“ neměly smysl. Přestává platit tam, kde se
+dva elektronové stavy energeticky přiblíží, tedy právě u~kuželových průsečíků ve fotochemii (kap.~11).
+
+\section{Hartreeho--Fockova metoda}
+Vlnovou funkci $N$ elektronů nahradíme jedním \textbf{Slaterovým determinantem} z~jednoelektronových orbitalů. Determinant
+automaticky splní Pauliho princip. Každý elektron cítí \emph{průměrné} pole ostatních:
+\begin{vzorec}
+\[ \hat f\,\varphi_i = \varepsilon_i\,\varphi_i,\qquad
+ \hat f = \hat h + \sum_{j}\bigl(\hat J_j - \hat K_j\bigr) \]
+\end{vzorec}
+\begin{itemize}
+ \item $\hat J$ je \textbf{coulombické} odpuzování, $\hat K$ \textbf{výměna}: čistě kvantový člen mezi elektrony stejného spinu.
+ \item Operátor $\hat f$ závisí na orbitalech, které hledáme. Řeší se proto iteračně: \textbf{SCF} (self-consistent field).
+ \item Orbitaly rozvíjíme do báze atomových funkcí: $\varphi_i=\sum_\mu c_{\mu i}\chi_\mu$.
+\end{itemize}
+
+\begin{pozor}
+SCF najde \emph{nějaké} stacionární řešení, ne nutně to nejnižší. Výsledek může záviset na počátečním odhadu orbitalů.
+Přesně to se projevilo ve skenu torze (kap.~5).
+\end{pozor}
+
+\section{Korelační energie}
+\begin{definice}{korelační energie}
+$E_{\mathrm{corr}} = E_{\text{přesná}} - E_{\mathrm{HF}}$ (v~limitě úplné báze). To, co chybí popisu průměrným polem.
+\end{definice}
+\begin{itemize}
+ \item \textbf{Dynamická korelace}: elektrony se okamžitě vyhýbají jeden druhému. Zahrnuje i~disperzní síly. DFT ji popisuje dobře.
+ \item \textbf{Statická (nedynamická) korelace}: jeden determinant nestačí, protože dvě konfigurace mají skoro stejnou energii.
+ Typicky při trhání vazby. Běžné DFT s~ní má problém. U~azobenzenu nastává při torzi $90°$.
+\end{itemize}
+
+\section{RKS a UKS: jeden orbital pro dva elektrony?}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+ & \tabhead{RKS (uzavřená slupka)} & \tabhead{UKS (neomezené)}\\\midrule
+Prostorové orbitaly & stejný pro $\alpha$ i~$\beta$ & $\alpha$ a~$\beta$ se můžou lišit\\
+Spin & čistý singlet, $\Ssq=0$ & může být kontaminovaný\\
+Vhodné pro & normální molekuly v~minimu & radikály, triplety, diradikály\\
+V~projektu & minima, skeny, TS inverze & torze kolem $90°$, triplet\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{shrnuti}
+\begin{itemize}
+ \item Výpočet pro jednu geometrii dá jeden bod $E(\mathbf R)$.
+ \item SCF je iterační hledání orbitalů; může skončit ve více různých řešeních.
+ \item Statická korelace = jeden determinant nestačí = problém u~trhání vazby $\pi$.
+\end{itemize}
+\end{shrnuti}
+
+% -------------------------------------------------
+\chapter{DFT a volba \texorpdfstring{\wb}{wB97X-D3}/def2-TZVP}
+\begin{klic}
+DFT počítá energii z~elektronové hustoty místo z~vlnové funkce. Přesný funkcionál neznáme, proto je volba funkcionálu volbou
+aproximace. \wb\ je hybridní, dalekodosahově korigovaný a~obsahuje disperzi.
+\end{klic}
+
+\section{Princip}
+\textbf{Hohenbergovy--Kohnovy teorémy:} hustota $\rho(\mathbf r)$ základního stavu jednoznačně určuje energii a~správná hustota
+energii minimalizuje. \textbf{Kohn a~Sham} zavedli pomocný systém neinteragujících elektronů se stejnou hustotou:
+\begin{vzorec}
+\[ E[\rho] = T_s[\rho] + \int v_{\mathrm{ext}}\rho\,\mathrm d\mathbf r + J[\rho] + E_{\mathrm{xc}}[\rho] \]
+\end{vzorec}
+Vše, co neumíme přesně (výměna, korelace, zbytek kinetické energie), je schované v~$E_{\mathrm{xc}}$.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\tabhead{Typ funkcionálu} & \tabhead{Příklad} & \tabhead{Na čem závisí $E_{\mathrm{xc}}$}\\\midrule
+LDA & SVWN & hustota $\rho$\\
+GGA & PBE, BLYP & $\rho$ a~gradient $\nabla\rho$\\
+meta-GGA & TPSS & navíc hustota kinetické energie\\
+hybridní & B3LYP & GGA + pevný podíl HF výměny (20 \%)\\
+hybridní s~dělením dosahu & \wb & podíl HF výměny roste se vzdáleností elektronů\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Proč dělení dosahu}
+Běžné funkcionály trpí \textbf{self-interakční chybou}: elektron částečně odpuzuje sám sebe, protože přibližná výměna přesně nezruší
+coulombický člen. Důsledkem je přehnaná delokalizace a~podhodnocené bariéry. HF výměna tuto chybu nemá, proto se zapíná na velké vzdálenosti:
+\begin{vzorec}
+\[ \frac{1}{r_{12}} = \underbrace{\frac{1-\operatorname{erf}(\omega r_{12})}{r_{12}}}_{\text{krátký dosah: DFT + 19,6 \% HF}}
+ + \underbrace{\frac{\operatorname{erf}(\omega r_{12})}{r_{12}}}_{\text{dlouhý dosah: 100 \% HF}},\qquad \omega = 0,25\ a_0^{-1} \]
+\end{vzorec}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=3.9cm,xmin=0,xmax=12,ymin=0,ymax=1.08,axis lines=left,
+ xlabel={vzdálenost elektronů $r_{12}$ / $a_0$},ylabel={podíl HF výměny},legend pos=south east]
+ % erf aproximace (Abramowitz-Stegun 7.1.27)
+ \addplot[accA,very thick,domain=0:12,samples=150]{0.195728+0.804272*(1-1/(1+0.278393*(0.25*x)+0.230389*(0.25*x)^2+0.000972*(0.25*x)^3+0.078108*(0.25*x)^4)^4)};
+ \addlegendentry{\wb}
+ \addplot[accB,very thick,dashed,domain=0:12]{0.2};
+ \addlegendentry{B3LYP (20 \%)}
+\end{axis}
+\end{tikzpicture}
+\caption{Podíl HF výměny podle vzdálenosti elektronů (parametry z~výstupu ORCA).}
+\end{figure}
+
+\section{Disperzní korekce D3}
+Londonovy síly jsou korelace fluktuací hustoty dvou vzdálených částí molekuly. Lokální funkcionál je nevidí, proto se přičítají zvlášť:
+\begin{vzorec}
+\[ E_{\mathrm{D3}} = -\sum_{A<B}\left( s_6\frac{C_6^{AB}}{R_{AB}^6}f_6(R_{AB}) + s_8\frac{C_8^{AB}}{R_{AB}^8}f_8(R_{AB})\right) \]
+\end{vzorec}
+Koeficienty $C_6$ závisí na okolí atomu, tlumicí funkce $f$ vypíná korekci na krátkých vzdálenostech.
+\begin{priklad}{kolik dělá disperze v~projektu}
+D3 příspěvek z~výstupů frekvencí: trans $-0,007148$ $E_{\mathrm h}$, cis $-0,009431$ $E_{\mathrm h}$. Rozdíl
+$-0,002284\cdot 2625,5 = \mathbf{-6,0}$ \kj\ ve prospěch cis: fenyly jsou v~cis blízko u~sebe a~přitahují se.
+Bez členu D3 by na stejných geometriích vyšlo $\Delta E \approx 57$ místo 51~\kj.
+\end{priklad}
+
+\section{Báze a numerika}
+\begin{itemize}
+ \item \textbf{def2-TZVP}: tři funkce na valenční orbital (triple-$\zeta$) + polarizační funkce (na C a~N typu d a~f, na H typu p).
+ Polarizace umožní hustotě deformovat se směrem do vazby. Pro azobenzen 494 funkcí.
+ \item \textbf{6-31G*}: dvě funkce na valenční orbital, polarizace jen na těžkých atomech. Pro azobenzen 216 funkcí.
+ \item \textbf{RIJCOSX}: zrychlení výpočtu integrálů, u~hybridů zapnuté automaticky.
+ \item \textbf{DefGrid3}: $E_{\mathrm{xc}}$ se integruje numericky na mřížce bodů. Jemnější mřížka = menší šum.
+ \item \textbf{Práh SCF} $10^{-9}\,E_{\mathrm h}$: nutný pro přesné druhé derivace.
+\end{itemize}
+
+\begin{priklad}{proč záleželo na mřížce}
+S~výchozí mřížkou DefGrid2 mělo trans jednu imaginární frekvenci $-16$ \icm, s~DefGrid3 a~volnějším SCF ještě $-5$ \icm.
+Až DefGrid3 + VeryTightSCF dalo nejnižší frekvenci $+12$ \icm. Vytáčení fenylů je tak měkký pohyb, že numerický šum změní znaménko křivosti.
+\end{priklad}
+
+\section{Proč právě tahle metoda}
+\begin{itemize}
+ \item V~benchmarku GMTKN55 (termochemie, bariéry, nekovalentní interakce) patří \wb\ k~nejlepším hybridním funkcionálům; B3LYP mezi doporučené nepatří [11].
+ \item Potřebujeme zároveň energie izomerů, bariéry i~disperzi. Přesně to benchmark testuje.
+ \item B3LYP/6-31G* je v~zadání jako srovnání: historicky nejběžnější kombinace.
+\end{itemize}
+
+\begin{shrnuti}
+\begin{itemize}
+ \item DFT je v~principu přesná, v~praxi závisí na aproximaci $E_{\mathrm{xc}}$.
+ \item $\omega$ = dělení dosahu, X = příměs HF výměny i~na krátkém dosahu, D3 = disperze.
+ \item Funkcionál a~báze jsou dvě nezávislé aproximace. Zápis \emph{metoda/báze} říká obě.
+\end{itemize}
+\end{shrnuti}
